@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Rendering Pipeline</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fafbfc'/%3E%3Cpath d='M7 9 24 6 26 23 9 26Z' fill='none' stroke='%23d23630' stroke-width='2.5' stroke-dasharray='5 3'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<style>.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}.tabs-in{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}.tabs-in::-webkit-scrollbar{display:none}@media (min-width:720px){.tabs-in{padding:0 max(40px,env(safe-area-inset-right,0px)) 0 max(40px,env(safe-area-inset-left,0px));gap:40px}}.tabs a{display:flex;align-items:baseline;gap:10px;padding:17px 0 14px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font:600 .74rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:color .15s ease,border-color .15s ease}.tabs a:hover{color:var(--ink)}.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.tabs-n{font-variant-numeric:tabular-nums;color:var(--line)}.tabs a[aria-current=page] .tabs-n{color:var(--accent)}.tabs-s{display:none}@media (max-width:600px){.tabs-in{gap:18px}.tabs a{gap:7px;font-size:.7rem;letter-spacing:.08em}.tabs-f{display:none}.tabs-s{display:inline}}@media (max-width:360px){.tabs-in{gap:12px}.tabs a{gap:5px;letter-spacing:.04em}}</style>
+<nav class="tabs" aria-label="Projects"><div class="tabs-in"><a href="../"><span class="tabs-n">01</span><span class="tabs-f">Site Viewer</span><span class="tabs-s">Site Viewer</span></a><a href="../rendering/" aria-current="page"><span class="tabs-n">02</span><span class="tabs-f">Rendering Pipeline</span><span class="tabs-s">Rendering</span></a><a href="../revit/"><span class="tabs-n">03</span><span class="tabs-f">Design Automation</span><span class="tabs-s">Automation</span></a></div></nav>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@500;600&display=swap">
+<style>
+  :root {
+    --paper: #fafbfc;
+    --panel: #ffffff;
+    --ink: #2f3133;
+    --muted: #686c70;
+    --rule: #dfe1e0;
+    --line: #8f9599;
+    --accent: #d23630;
+    --m-glass: #9dbacb;
+    --m-metal: #8c6c4f;
+    --m-brick: #b5664c;
+    --m-conc: #b9bcbd;
+    --display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --max: 1240px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141617;
+      --panel: #1c1f21;
+      --ink: #e6e7e6;
+      --muted: #9b9fa2;
+      --rule: #2d3133;
+      --line: #6b7276;
+      --accent: #ee5b50;
+      --m-glass: #56778a;
+      --m-metal: #a47f5e;
+      --m-brick: #a65b42;
+      --m-conc: #6d7274;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #141617;
+    --panel: #1c1f21;
+    --ink: #e6e7e6;
+    --muted: #9b9fa2;
+    --rule: #2d3133;
+    --line: #6b7276;
+    --accent: #ee5b50;
+    --m-glass: #56778a;
+    --m-metal: #a47f5e;
+    --m-brick: #a65b42;
+    --m-conc: #6d7274;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 720px) {
+    .wrap {
+      padding-left: max(40px, env(safe-area-inset-left, 0px));
+      padding-right: max(40px, env(safe-area-inset-right, 0px));
+    }
+  }
+  .title {
+    font: 600 1.05rem/1.3 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .subtitle {
+    font: 500 1rem/1.4 var(--display);
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin: 0.35rem 0 0;
+  }
+
+  .top {
+    padding-block: 40px 36px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .top .eyebrow {
+    font: 500 0.75rem/1 var(--display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+  .top h1 {
+    font: 600 clamp(2.2rem, 6vw, 3.6rem)/1.02 var(--display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .top h1 .line {
+    display: block;
+    width: 3.2rem;
+    height: 3px;
+    background: var(--accent);
+    margin-top: 18px;
+  }
+  .lead {
+    max-width: 66ch;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    margin: 22px 0 0;
+  }
+  .lead-more {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .strip-end {
+    padding-block: 44px 64px;
+  }
+  .strip {
+    margin: 0;
+  }
+  .strip-window {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .strip-track {
+    display: flex;
+    width: max-content;
+    animation: strip-roll 48s linear infinite;
+  }
+  .strip-track img {
+    display: block;
+    height: 112px;
+    width: auto;
+    max-width: none;
+    margin-right: 10px;
+    background: var(--panel);
+  }
+  @media (min-width: 720px) {
+    .strip-track img {
+      height: 150px;
+    }
+  }
+  @keyframes strip-roll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strip-track {
+      animation: none;
+    }
+  }
+  .strip figcaption {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+    margin: 34px 0 0;
+  }
+  @media (min-width: 900px) {
+    .roles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .roles div {
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .roles div:first-child {
+    border-top-color: var(--accent);
+  }
+  .roles dt {
+    font: 600 0.72rem/1.4 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .roles dd {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .arch {
+    padding-block: 32px 44px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .arch-scroll {
+    overflow-x: auto;
+    margin-top: 16px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .arch svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+  .arch .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+  .arch .side { fill: var(--paper); stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 3; }
+  .arch .hl { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); stroke-width: 2; }
+  .arch .name { fill: var(--ink); font: 600 12.5px var(--display); letter-spacing: 0.1em; }
+  .arch .txt { fill: var(--muted); font: 400 12.5px var(--body); }
+  .arch .dot { fill: var(--muted); }
+  .arch .wire { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .arch .wire.back { stroke-dasharray: 6 5; }
+  .arch .head { fill: var(--line); }
+  .arch .token { fill: var(--accent); }
+  .arch .sheet { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+  .arch .tile { fill: var(--accent); }
+  .arch .badge { fill: var(--accent); }
+  .arch .tick { fill: none; stroke: var(--panel); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .arch .round { fill: var(--accent); font: 600 11px var(--display); letter-spacing: 0.14em; }
+  .arch-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-top: 18px;
+  }
+  .arch-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 6px 24px;
+    flex: 1 1 640px;
+    min-width: 0;
+  }
+  .arch-steps button {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px 6px 0;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: 400 0.92rem/1.45 var(--body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .arch-steps .n {
+    font: 600 0.8rem/1.8 var(--display);
+    text-align: right;
+  }
+  .arch-steps button[aria-current="step"] {
+    color: var(--ink);
+    border-left-color: var(--accent);
+  }
+  .arch-steps button[aria-current="step"] .n {
+    color: var(--accent);
+  }
+  .arch-steps button:focus-visible,
+  .arch-play:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .arch-play {
+    flex: 0 0 auto;
+    font: 500 0.85rem/1 var(--body);
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .spread {
+    display: grid;
+    gap: 22px;
+    padding-block: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 920px) {
+    .spread {
+      grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+  }
+  .copy {
+    min-width: 0;
+  }
+  .copy p {
+    margin: 18px 0 0;
+    max-width: 60ch;
+  }
+  .copy code {
+    font: 500 0.88em var(--mono);
+    white-space: nowrap;
+  }
+
+
+  .band {
+    padding-block: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .band-note {
+    margin: 14px 0 0;
+    max-width: 70ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .band-note.small {
+    font-size: 0.8rem;
+  }
+  .lane-scroll {
+    overflow-x: auto;
+    margin-top: 18px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .lane-scroll svg {
+    display: block;
+    width: 100%;
+    min-width: 820px;
+    height: auto;
+    padding: 8px 12px 4px;
+    box-sizing: border-box;
+  }
+  .mat-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 22px;
+  }
+  @media (min-width: 760px) {
+    .mat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .mat-grid figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .mat-grid svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+  }
+  .mat-grid figcaption {
+    margin-top: 10px;
+    font: 600 0.78rem/1.4 var(--display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mat-grid figcaption .n {
+    color: var(--accent);
+    margin-right: 10px;
+  }
+  .principle {
+    margin: 22px 0 0;
+    padding: 2px 0 2px 16px;
+    border-left: 3px solid var(--accent);
+    font-size: 0.98rem;
+    max-width: 70ch;
+  }
+  .principle strong {
+    display: block;
+    font: 600 0.72rem/1.6 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .mat-grid .fig-note {
+    margin: 4px 0 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .mat-grid .fig-note code {
+    font: 500 0.88em var(--mono);
+    color: var(--ink);
+  }
+  .mask-wrap {
+    position: relative;
+  }
+  .mask-wrap .mk {
+    position: absolute;
+    left: 3.333%;
+    top: 10.667%;
+    width: 51.25%;
+    height: auto;
+    display: block;
+  }
+  .mask-wrap .mk-mask {
+    opacity: 0;
+    animation: mk-mask 13s infinite;
+  }
+  @keyframes mk-mask {
+    0%, 46.9% { opacity: 0; }
+    51.5%, 95.4% { opacity: 1; }
+    97.7%, 100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mask-wrap .mk-mask {
+      animation: none;
+      opacity: 1;
+    }
+  }
+  .viz .idc.glass { fill: #3d8bd9; }
+  .viz .idc.brick { fill: #c94a3a; }
+  .viz .idc.metal { fill: #d99a2b; }
+  .viz .imgframe { fill: var(--paper); stroke: var(--rule); }
+  .viz .hd { fill: var(--muted); font: 600 10.5px var(--display); letter-spacing: 0.14em; }
+  .viz .lnm { fill: var(--ink); font: 600 11.5px var(--display); letter-spacing: 0.14em; }
+  .viz .t { fill: var(--ink); font: 400 13.5px var(--body); }
+  .viz .tm { fill: var(--muted); font: 400 13.5px var(--body); }
+  .viz .mono { fill: var(--ink); font: 500 13px var(--mono); }
+  .viz .mono.m { fill: var(--muted); }
+  .viz .acc { fill: var(--accent); }
+  .viz .bang { font: 700 16px var(--body); }
+  .viz .rule { stroke: var(--rule); stroke-width: 1; }
+  .viz .inkrule { stroke: var(--ink); stroke-width: 0.8; }
+  .viz .edge { fill: none; stroke: var(--line); stroke-width: 1.2; }
+  .viz .thin { fill: none; stroke: var(--line); stroke-width: 0.6; }
+  .viz .dash { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 3; }
+  .viz .base { fill: var(--panel); stroke: none; }
+  .viz .m-l { fill-opacity: 0.32; stroke: var(--line); stroke-width: 1; }
+  .viz .m-l.glass, .viz .m-f.glass { fill: var(--m-glass); }
+  .viz .m-l.metal, .viz .m-f.metal { fill: var(--m-metal); }
+  .viz .m-l.brick, .viz .m-f.brick { fill: var(--m-brick); }
+  .viz .m-f.conc { fill: var(--m-conc); }
+  .viz .ldr { fill: none; stroke: var(--accent); stroke-width: 1; }
+  .viz .pin { fill: var(--accent); }
+  .viz .tick { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .viz .strike { stroke: var(--accent); stroke-width: 1.5; }
+  .viz .track { fill: var(--rule); }
+  .viz .card { fill: var(--paper); stroke: var(--rule); }
+  .viz .pcard { fill: var(--panel); stroke: var(--line); }
+  .viz .frame { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .viz .scan { stroke: var(--accent); stroke-width: 1.5; }
+  .viz .arrow { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .viz .sweep { fill: var(--accent); fill-opacity: 0.06; stroke: var(--accent); stroke-width: 1.2; }
+  .viz .pill { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .viz .pill.gem { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); }
+  .viz .pill.arc { stroke: var(--ink); stroke-width: 1.4; }
+  .viz .pt { fill: var(--ink); font: 400 12.5px var(--body); }
+
+  .viz .sm { font-size: 12.5px; }
+  .viz .t.sm, .viz .acc.sm { font: 400 12.5px var(--body); }
+  .viz .fail { fill: var(--accent); font: 500 12.5px var(--body); }
+  .viz .m-l.conc { fill: var(--m-conc); }
+  .viz .flag { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .viz .xmark { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  .viz .okmark { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .viz .okmark.acc-s { stroke: var(--accent); }
+  .viz .wire2 { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .viz .wire2-h { fill: var(--line); }
+  .viz .wire-on { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .viz .wire-on-h { fill: var(--accent); }
+  .viz .loop { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .viz .loop.on { stroke: var(--accent); stroke-width: 2; }
+  .viz .loop-h { fill: var(--line); }
+  .viz .loop-h.on { fill: var(--accent); }
+  .fold-sec {
+    border-bottom: 1px solid var(--rule);
+  }
+  .fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 32px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .fold-head .subtitle {
+    display: block;
+  }
+  .fold-toggle {
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line);
+  }
+  .fold-toggle::before,
+  .fold-toggle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 1.5px;
+    background: var(--ink);
+    transform: translate(-50%, -50%);
+  }
+  .fold-toggle::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    transition: transform 0.2s;
+  }
+  .fold[open] .fold-toggle::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  .fold .fold-body {
+    padding-block: 0 48px;
+    border-bottom: 0;
+  }
+  .tree {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+    font-size: 0.95rem;
+  }
+  .tree li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 20px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tree code {
+    padding-left: calc(var(--d, 0) * 22px);
+    font: 500 0.88rem/1.5 var(--mono);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .tree li.dir code::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 7px;
+    margin-right: 8px;
+    border: 1.5px solid var(--accent);
+    border-top-width: 3px;
+    vertical-align: 1px;
+  }
+  .tree li.file code::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 9px;
+    margin-right: 9px;
+    border: 1px solid var(--line);
+    vertical-align: 0;
+  }
+  .tree span {
+    color: var(--muted);
+  }
+  @media (max-width: 560px) {
+    .tree li {
+      grid-template-columns: minmax(0, 1fr);
+      padding-left: calc(var(--d, 0) * 16px);
+    }
+    .tree code {
+      padding-left: 0;
+    }
+    .tree span {
+      font-size: 0.88rem;
+    }
+  }
+</style>
+
+<header class="wrap top">
+  <p class="eyebrow">Used in practice</p>
+  <h1>Rendering Pipeline<span class="line" aria-hidden="true"></span></h1>
+  <p class="lead">An automated AI rendering workflow that integrates BIM material data, reusable Claude Skills and Gemini to improve rendering efficiency while minimizing unwanted changes to the original architectural design.</p>
+  <p class="lead lead-more">The workflow starts with a preliminary Twinmotion rendering, design requirements, reference images and material data extracted from Revit. Claude manages the workflow and builds the prompts, while Gemini generates and refines the images, eliminating the need to manually switch between AI tools.</p>
+  <dl class="roles">
+    <div><dt>Claude</dt><dd>Reasoning and workflow orchestration, through custom skills</dd></div>
+    <div><dt>Gemini</dt><dd>Multimodal image generation and editing (Nano Banana)</dd></div>
+    <div><dt>Code</dt><dd>API requests and responses between the two models</dd></div>
+    <div><dt>Architect</dt><dd>Architectural QA/QC and the final approval</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section class="wrap arch" aria-labelledby="t-arch">
+    <h2 class="title" id="t-arch">System architecture</h2>
+    <p class="subtitle">One request, from design input to approved image</p>
+    <div class="arch-scroll">
+      <svg id="arch-svg" viewBox="0 40 1040 370" role="img" aria-labelledby="arch-title arch-desc">
+        <title id="arch-title">Rendering pipeline architecture</title>
+        <desc id="arch-desc">The designer's preliminary Twinmotion render, the material list from the Revit model, the requirements and reference images go to the Claude agent, which runs a skill from its library: task classification, reference locking, context management, prompt assembly, constraint definition and review criteria. The execution layer sends the prompt and images to Gemini through the API and receives the generated images. Each output is compared with the locked references; feedback revises the prompt and the image is regenerated. The architect gives the final approval.</desc>
+        <defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <g>
+        <path class="wire" d="M210 202 H260" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M480 202 H530" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M740 186 H810" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M810 222 H740" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M635 254 V290" marker-end="url(#arch-arrow)"/>
+        <path class="wire back" d="M530 342 H480" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M740 342 H810" marker-end="url(#arch-arrow)"/>
+        </g>
+        <g>
+        <rect class="box" x="20" y="142" width="190" height="124"/>
+        <rect class="hl" x="20" y="142" width="190" height="124" opacity="1"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.0643;0.0768;0.9714;0.9839;1"/></rect>
+        <text class="name" x="34" y="170">DESIGNER INPUT</text>
+        <circle class="dot" cx="37" cy="190" r="2"/>
+        <text class="txt" x="46" y="194">Twinmotion base render</text>
+        <circle class="dot" cx="37" cy="209" r="2"/>
+        <text class="txt" x="46" y="213">Revit material list</text>
+        <circle class="dot" cx="37" cy="228" r="2"/>
+        <text class="txt" x="46" y="232">Design requirements</text>
+        <circle class="dot" cx="37" cy="247" r="2"/>
+        <text class="txt" x="46" y="251">Reference images</text>
+        </g>
+        <g>
+        <rect class="box" x="260" y="60" width="220" height="300"/>
+        <rect class="hl" x="260" y="60" width="220" height="300" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.1071;0.1196;0.2304;0.2429;0.6571;0.6696;0.6732;0.6857;1"/></rect>
+        <text class="name" x="274" y="90">CLAUDE AGENT</text>
+        <circle class="dot" cx="277" cy="110" r="2"/>
+        <text class="txt" x="286" y="114">Reasoning</text>
+        <circle class="dot" cx="277" cy="130" r="2"/>
+        <text class="txt" x="286" y="134">Workflow orchestration</text>
+        <rect class="side" x="276" y="150" width="188" height="194"/>
+        <text class="name" x="290" y="176">SKILL LIBRARY</text>
+        <rect class="badge" x="286" y="187" width="3" height="18" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1214;0.2286"/><animate attributeName="y" dur="14s" repeatCount="indefinite" calcMode="discrete" values="187;187;211;235;259;283;307;307" keyTimes="0;0.1214;0.1393;0.1571;0.1750;0.1929;0.2107;1"/></rect>
+        <circle class="dot" cx="299" cy="196" r="2"/>
+        <text class="txt" x="308" y="200">Task classification</text>
+        <circle class="dot" cx="299" cy="220" r="2"/>
+        <text class="txt" x="308" y="224">Reference locking</text>
+        <circle class="dot" cx="299" cy="244" r="2"/>
+        <text class="txt" x="308" y="248">Context management</text>
+        <circle class="dot" cx="299" cy="268" r="2"/>
+        <text class="txt" x="308" y="272">Prompt assembly</text>
+        <circle class="dot" cx="299" cy="292" r="2"/>
+        <text class="txt" x="308" y="296">Constraint definition</text>
+        <circle class="dot" cx="299" cy="316" r="2"/>
+        <text class="txt" x="308" y="320">Review criteria</text>
+        </g>
+        <g>
+        <rect class="box" x="530" y="150" width="210" height="104"/>
+        <rect class="hl" x="530" y="150" width="210" height="104" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.2786;0.2911;0.3161;0.3286;0.4929;0.5054;0.5089;0.5214;1"/></rect>
+        <text class="name" x="544" y="180">EXECUTION LAYER</text>
+        <circle class="dot" cx="547" cy="200" r="2"/>
+        <text class="txt" x="556" y="204">Programmatic integration</text>
+        <circle class="dot" cx="547" cy="220" r="2"/>
+        <text class="txt" x="556" y="224">Request: prompt + images</text>
+        <circle class="dot" cx="547" cy="240" r="2"/>
+        <text class="txt" x="556" y="244">Response: generated images</text>
+        </g>
+        <g>
+        <rect class="box" x="810" y="150" width="210" height="104"/>
+        <rect class="hl" x="810" y="150" width="210" height="104" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.3571;0.3696;0.4446;0.4571;0.7214;0.7339;0.7375;0.7500;1"/></rect>
+        <text class="name" x="824" y="180">GEMINI</text>
+        <circle class="dot" cx="827" cy="200" r="2"/>
+        <text class="txt" x="836" y="204">Nano Banana image model</text>
+        <circle class="dot" cx="827" cy="220" r="2"/>
+        <text class="txt" x="836" y="224">Multimodal generation</text>
+        <circle class="dot" cx="827" cy="240" r="2"/>
+        <text class="txt" x="836" y="244">Image editing</text>
+        </g>
+        <g>
+        <rect class="box" x="530" y="290" width="210" height="104"/>
+        <rect class="hl" x="530" y="290" width="210" height="104" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.5357;0.5482;0.6018;0.6143;0.7929;0.8054;0.8375;0.8500;1"/></rect>
+        <text class="name" x="544" y="320">EVALUATE + REFINE</text>
+        <circle class="dot" cx="547" cy="340" r="2"/>
+        <text class="txt" x="556" y="344">Compare output against</text>
+        <text class="txt" x="556" y="364">the locked references</text>
+        <circle class="dot" cx="547" cy="380" r="2"/>
+        <text class="txt" x="556" y="384">Feedback → new prompt</text>
+        </g>
+        <g>
+        <rect class="box" x="810" y="290" width="210" height="104"/>
+        <rect class="hl" x="810" y="290" width="210" height="104" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8643;0.8768;0.9732;0.9857;1"/></rect>
+        <text class="name" x="824" y="320">HUMAN APPROVAL</text>
+        <circle class="dot" cx="827" cy="340" r="2"/>
+        <text class="txt" x="836" y="344">QA/QC by the architect</text>
+        <circle class="dot" cx="827" cy="360" r="2"/>
+        <text class="txt" x="836" y="364">Approval before delivery</text>
+        </g>
+        <text class="round" x="915" y="138" text-anchor="middle" opacity="0">ROUND 1<animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2429;0.6143"/></text>
+        <text class="round" x="915" y="138" text-anchor="middle" opacity="0">ROUND 2<animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6571;0.8286"/></text>
+        <g>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0643;0.1071"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M210 202 H260" keyPoints="0;0;1;1" keyTimes="0;0.0643;0.1071;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2429;0.2786"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M480 202 H530" keyPoints="0;0;1;1" keyTimes="0;0.2429;0.2786;1"/></circle>
+        <rect class="sheet" x="-7" y="-9" width="14" height="18" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3143;0.3571"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M740 186 H810" keyPoints="0;0;1;1" keyTimes="0;0.3143;0.3571;1"/></rect>
+        <rect class="tile" x="-8" y="-7" width="16" height="14" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4571;0.5000"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M810 222 H740" keyPoints="0;0;1;1" keyTimes="0;0.4571;0.5000;1"/></rect>
+        <rect class="tile" x="-8" y="-7" width="16" height="14" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5000;0.5357"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M635 254 V290" keyPoints="0;0;1;1" keyTimes="0;0.5000;0.5357;1"/></rect>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6143;0.6571"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M530 342 H480" keyPoints="0;0;1;1" keyTimes="0;0.6143;0.6571;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6786;0.7000"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M480 202 H530" keyPoints="0;0;1;1" keyTimes="0;0.6786;0.7000;1"/></circle>
+        <rect class="sheet" x="-7" y="-9" width="14" height="18" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7000;0.7214"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M740 186 H810" keyPoints="0;0;1;1" keyTimes="0;0.7000;0.7214;1"/></rect>
+        <rect class="tile" x="-8" y="-7" width="16" height="14" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7500;0.7714"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M810 222 H740" keyPoints="0;0;1;1" keyTimes="0;0.7500;0.7714;1"/></rect>
+        <rect class="tile" x="-8" y="-7" width="16" height="14" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7714;0.7929"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M635 254 V290" keyPoints="0;0;1;1" keyTimes="0;0.7714;0.7929;1"/></rect>
+        <rect class="tile" x="-8" y="-7" width="16" height="14" opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.8286;0.8643"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="M740 342 H810" keyPoints="0;0;1;1" keyTimes="0;0.8286;0.8643;1"/></rect>
+        </g>
+        <g opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8143;0.8268;0.8446;0.8571;1"/><circle class="badge" cx="740" cy="290" r="12"/><path class="tick" d="M734 290 l4 4 l8 -8"/>
+        </g>
+        <g opacity="0"><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.9000;0.9125;0.9732;0.9857;1"/><circle class="badge" cx="1020" cy="290" r="12"/><path class="tick" d="M1014 290 l4 4 l8 -8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="arch-foot">
+      <ol class="arch-steps" id="arch-steps">
+        <li><button type="button" data-at="0"><span class="n">1</span><span>Inputs: the Twinmotion render, requirements, references and Revit materials.</span></button></li>
+        <li><button type="button" data-at="1.5"><span class="n">2</span><span>Claude runs a skill: locks the references and builds the prompt.</span></button></li>
+        <li><button type="button" data-at="3.4"><span class="n">3</span><span>The prompt and images go to Gemini.</span></button></li>
+        <li><button type="button" data-at="5.0"><span class="n">4</span><span>Gemini returns the images.</span></button></li>
+        <li><button type="button" data-at="7.0"><span class="n">5</span><span>Checked against the references; the prompt is revised and the image redone.</span></button></li>
+        <li><button type="button" data-at="11.6"><span class="n">6</span><span>The architect approves.</span></button></li>
+      </ol>
+      <button class="arch-play" type="button" id="arch-play" aria-pressed="false">Pause</button>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="t-stages">
+    <h2 class="title" id="t-stages">Who does what</h2>
+    <p class="subtitle">One skill, stage by stage</p>
+    <p class="band-note">Each skill is a repeatable workflow. Claude does the reasoning at every stage; Gemini is called only where an image is made or changed.</p>
+    <div class="lane-scroll">
+<svg class="viz" id="lane-svg" viewBox="0 0 1160 244" role="img" aria-label="Who does what at each stage: Claude reads the brief, locks the references, builds the prompt, calls the API, checks deviation, revises the prompt and collects notes; Gemini generates candidate images and edits or redoes them; the architect does QA/QC and signs off.">
+<path class="inkrule" d="M0 44H1160"/>
+<text class="hd" x="212.9" y="30" text-anchor="middle">RESEARCH</text>
+<text class="hd" x="358.6" y="30" text-anchor="middle">LOCK REFERENCES</text>
+<text class="hd" x="504.3" y="30" text-anchor="middle">BUILD PROMPT</text>
+<text class="hd" x="650.0" y="30" text-anchor="middle">GENERATE</text>
+<text class="hd" x="795.7" y="30" text-anchor="middle">EVALUATE</text>
+<text class="hd" x="941.4" y="30" text-anchor="middle">REFINE</text>
+<text class="hd" x="1087.1" y="30" text-anchor="middle">APPROVE</text>
+<rect class="sweep" x="140.0" y="50" width="145.7" height="190"><animate attributeName="x" dur="14s" repeatCount="indefinite" calcMode="discrete" values="140.0;285.7;431.4;577.1;722.9;868.6;1014.3" keyTimes="0.0000;0.1429;0.2857;0.4286;0.5714;0.7143;0.8571"/></rect>
+<text class="lnm" x="0" y="86">CLAUDE</text>
+<path class="rule" d="M0 118H1160"/>
+<rect class="pill" x="147.0" y="68" width="131.7" height="34"/>
+<text class="pt" x="212.9" y="89" text-anchor="middle">Read the brief</text>
+<rect class="pill" x="292.7" y="68" width="131.7" height="34"/>
+<text class="pt" x="358.6" y="89" text-anchor="middle">Fix geometry, camera</text>
+<rect class="pill" x="438.4" y="68" width="131.7" height="34"/>
+<text class="pt" x="504.3" y="89" text-anchor="middle">Materials + refs</text>
+<rect class="pill" x="584.1" y="68" width="131.7" height="34"/>
+<text class="pt" x="650.0" y="89" text-anchor="middle">Call the API</text>
+<rect class="pill" x="729.9" y="68" width="131.7" height="34"/>
+<text class="pt" x="795.7" y="89" text-anchor="middle">Check deviation</text>
+<rect class="pill" x="875.6" y="68" width="131.7" height="34"/>
+<text class="pt" x="941.4" y="89" text-anchor="middle">Revise the prompt</text>
+<rect class="pill" x="1021.3" y="68" width="131.7" height="34"/>
+<text class="pt" x="1087.1" y="89" text-anchor="middle">Collect notes</text>
+<text class="lnm" x="0" y="146">GEMINI</text>
+<path class="rule" d="M0 178H1160"/>
+<rect class="pill gem" x="584.1" y="128" width="131.7" height="34"/>
+<text class="pt" x="650.0" y="149" text-anchor="middle">Candidate images</text>
+<rect class="pill gem" x="875.6" y="128" width="131.7" height="34"/>
+<text class="pt" x="941.4" y="149" text-anchor="middle">Edit or redo</text>
+<text class="lnm" x="0" y="206">ARCHITECT</text>
+<rect class="pill arc" x="1021.3" y="188" width="131.7" height="34"/>
+<text class="pt" x="1087.1" y="209" text-anchor="middle">QA/QC, sign-off</text>
+</svg>
+    </div>
+    <div class="principle">
+      <strong>Human in the loop</strong>
+      Generation and prompt assembly are automated. The architect judges the quality.
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="t-materials">
+    <h2 class="title" id="t-materials">Material data</h2>
+    <p class="subtitle">BIM-to-Prompt data pipeline</p>
+    <p class="band-note">What matters is choosing and organizing the material data, not handing the AI the whole Revit model.</p>
+    <div class="mat-grid">
+      <figure>
+<svg class="viz" id="mat-1" viewBox="0 0 480 300" role="img" aria-label="A facade drawn from Revit elements, each tagged with its Revit material name.">
+<rect class="dash" x="78" y="40" width="158" height="148"/>
+<rect class="base" x="64" y="52" width="158" height="148"/>
+<rect class="m-l metal" x="64" y="52" width="158" height="28"/>
+<rect class="m-l glass" x="64" y="80" width="158" height="120"/>
+<path class="thin" d="M74 52V80 M84 52V80 M94 52V80 M104 52V80 M114 52V80 M124 52V80 M134 52V80 M144 52V80 M154 52V80 M164 52V80 M174 52V80 M184 52V80 M194 52V80 M204 52V80 M214 52V80 M86.6 80V200 M109.1 80V200 M131.7 80V200 M154.3 80V200 M176.9 80V200 M199.4 80V200 M64 104H222 M64 128H222 M64 152H222 M64 176H222"/>
+<rect class="m-l brick" x="40" y="200" width="222" height="62"/>
+<path class="thin" d="M40 208H262 M40 216H262 M40 224H262 M40 232H262 M40 240H262 M40 248H262 M40 256H262"/>
+<path class="edge" d="M24 262H280"/>
+<line class="scan" x1="24" y1="30" x2="280" y2="30" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0154;0.0231;0.1462;0.1538;1"/><animateTransform attributeName="transform" type="translate" dur="13s" repeatCount="indefinite" values="0 0;0 0;0 232;0 232" keyTimes="0;0.0154;0.1462;1"/></line>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0462;0.0692;0.9538;0.9769;1"/><path class="ldr" d="M296 46H236"/><circle class="pin" cx="236" cy="46" r="3"/><text class="mono" x="302" y="50">Concrete_Back</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0769;0.1000;0.9538;0.9769;1"/><path class="ldr" d="M296 70H222"/><circle class="pin" cx="222" cy="70" r="3"/><text class="mono" x="302" y="74">MP-01</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1077;0.1308;0.9538;0.9769;1"/><path class="ldr" d="M296 140H222"/><circle class="pin" cx="222" cy="140" r="3"/><text class="mono" x="302" y="144">CW_Glass-Ext</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1385;0.1615;0.9538;0.9769;1"/><path class="ldr" d="M296 232H262"/><circle class="pin" cx="262" cy="232" r="3"/><text class="mono" x="302" y="236">BRK_Red_v2</text></g>
+<rect class="frame" x="1" y="1" width="478" height="298" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0154;0.2308;0.2462;1"/></rect>
+</svg>
+        <figcaption><span class="n">01</span>Extract from Revit</figcaption>
+        <p class="fig-note">Python and the Revit API read the facade elements: their family types, materials and appearance assets.</p>
+      </figure>
+      <figure>
+<svg class="viz" id="mat-2" viewBox="0 0 480 300" role="img" aria-label="The material names are standardized, a duplicate is removed, a material with no description is flagged, and the rest are ticked.">
+<text class="hd" x="20" y="34">REVIT NAME</text>
+<text class="hd" x="200" y="34">CLEANED</text>
+<text class="hd" x="460" y="34" text-anchor="end">CHECK</text>
+<path class="inkrule" d="M16 46H464"/>
+<path class="rule" d="M16 90H464"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2308;0.2538;0.9538;0.9769;1"/><text class="mono" x="20" y="76">CW_Glass-Ext</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2769;0.3000;0.9538;0.9769;1"/><text class="mono acc" x="170" y="76">→</text><text class="t" x="200" y="76">Glass · tower</text></g>
+<path class="tick" d="M440 71 l4 4 l9 -9" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3769;0.4000;0.9538;0.9769;1"/></path>
+<path class="rule" d="M16 128H464"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2369;0.2600;0.9538;0.9769;1"/><text class="mono" x="20" y="114">MP-01</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2923;0.3154;0.9538;0.9769;1"/><text class="mono acc" x="170" y="114">→</text><text class="t" x="200" y="114">Metal panel · crown</text></g>
+<path class="tick" d="M440 109 l4 4 l9 -9" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3885;0.4115;0.9538;0.9769;1"/></path>
+<path class="rule" d="M16 166H464"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2431;0.2662;0.9538;0.9769;1"/><text class="mono" x="20" y="152">MP-01 (copy)</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3077;0.3308;0.9538;0.9769;1"/><text class="mono acc" x="170" y="152">→</text><text class="tm" x="200" y="152">duplicate</text></g>
+<path class="strike" d="M18 148H124" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3154;0.3385;0.9538;0.9769;1"/></path>
+<path class="rule" d="M16 204H464"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2492;0.2723;0.9538;0.9769;1"/><text class="mono" x="20" y="190">BRK_Red_v2</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3231;0.3462;0.9538;0.9769;1"/><text class="mono acc" x="170" y="190">→</text><text class="t" x="200" y="190">Brick · podium</text></g>
+<path class="tick" d="M440 185 l4 4 l9 -9" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4115;0.4346;0.9538;0.9769;1"/></path>
+<path class="rule" d="M16 242H464"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2554;0.2785;0.9538;0.9769;1"/><text class="mono" x="20" y="228">Concrete_Back</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3385;0.3615;0.9538;0.9769;1"/><text class="mono acc" x="170" y="228">→</text><text class="t" x="200" y="228">Concrete · core</text></g>
+<path class="tick" d="M440 223 l4 4 l9 -9" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4231;0.4462;0.9538;0.9769;1"/></path>
+<path class="rule" d="M16 280H464"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2615;0.2846;0.9538;0.9769;1"/><text class="mono" x="20" y="266">Generic-200</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3538;0.3769;0.9538;0.9769;1"/><text class="mono acc" x="170" y="266">→</text><text class="acc t" x="200" y="266">no description</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4385;0.4615;0.9538;0.9769;1"/><text class="acc bang" x="452" y="266" text-anchor="middle">!</text></g>
+<rect class="frame" x="1" y="1" width="478" height="298" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2308;0.2462;0.4615;0.4769;1"/></rect>
+</svg>
+        <figcaption><span class="n">02</span>Clean, then a designer checks</figcaption>
+        <p class="fig-note">Names are standardized, duplicates removed and gaps flagged. A designer confirms each description in Revit, in a <code>Render Description</code> parameter.</p>
+      </figure>
+      <figure>
+<div class="mask-wrap">
+<svg class="viz" id="mat-3" viewBox="0 0 480 300" role="img" aria-label="A render and its Material ID mask from the same camera. Glass covers 74 percent of the building in view, brick 19 percent and the bronze crown 7 percent; the concrete at the back is not seen.">
+<rect class="imgframe" x="16" y="32" width="246" height="258"/>
+<text class="hd" x="16" y="22"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.4692;0.4923;0.9538;0.9769;1"/>BASE RENDER</text>
+<text class="hd acc" x="16" y="22" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4692;0.4923;0.9538;0.9769;1"/>MATERIAL ID MASK</text>
+<text class="hd" x="288" y="22">SHARE OF THE IMAGE</text>
+<rect class="track" x="288" y="78" width="172" height="12"/>
+<rect class="idc glass" x="288" y="78" width="0" height="12"><animate attributeName="width" dur="13s" repeatCount="indefinite" values="0;0;127.28;127.28;0;0" keyTimes="0;0.5231;0.5615;0.9538;0.9769;1"/></rect>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5231;0.5462;0.9538;0.9769;1"/><text class="t" x="288" y="70">Glass</text><text class="mono" x="460" y="70" text-anchor="end">74%</text></g>
+<rect class="track" x="288" y="134" width="172" height="12"/>
+<rect class="idc brick" x="288" y="134" width="0" height="12"><animate attributeName="width" dur="13s" repeatCount="indefinite" values="0;0;32.68;32.68;0;0" keyTimes="0;0.5538;0.5923;0.9538;0.9769;1"/></rect>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5538;0.5769;0.9538;0.9769;1"/><text class="t" x="288" y="126">Brick</text><text class="mono" x="460" y="126" text-anchor="end">19%</text></g>
+<rect class="track" x="288" y="190" width="172" height="12"/>
+<rect class="idc metal" x="288" y="190" width="0" height="12"><animate attributeName="width" dur="13s" repeatCount="indefinite" values="0;0;12.04;12.04;0;0" keyTimes="0;0.5846;0.6231;0.9538;0.9769;1"/></rect>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5846;0.6077;0.9538;0.9769;1"/><text class="t" x="288" y="182">Metal panel</text><text class="mono" x="460" y="182" text-anchor="end">7%</text></g>
+<rect class="track" x="288" y="246" width="172" height="12"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6154;0.6385;0.9538;0.9769;1"/><text class="t" x="288" y="238">Concrete</text><text class="mono" x="460" y="238" text-anchor="end">0%</text><text class="tm sm" x="288" y="276">not in view</text></g>
+<rect class="frame" x="1" y="1" width="478" height="298" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4615;0.4769;0.6769;0.6923;1"/></rect>
+</svg>
+<img class="mk" src="../media/rendering-demo/base.jpg?v=ad5e4b8469" width="732" height="768" alt="Render of a tower with a glass curtain wall and a bronze crown on a brick podium">
+<img class="mk mk-mask" src="../media/rendering-demo/mask.png?v=67a56d520a" width="732" height="768" alt="Material ID mask of the same view: glass in blue, brick in red, bronze in orange">
+</div>
+        <figcaption><span class="n">03</span>Rank by share of the image</figcaption>
+        <p class="fig-note">The Material ID mask from the same camera sets the order. Glass fills most of this view, and the concrete at the back is not seen at all.</p>
+      </figure>
+      <figure>
+<svg class="viz" id="mat-4" viewBox="0 0 480 300" role="img" aria-label="The material library, ordered by share of the image and without the concrete the camera does not see, is written into the prompt that goes to Gemini.">
+<rect class="card" x="12" y="14" width="456" height="134"/>
+<text class="mono m" x="24" y="38">material_library.json</text>
+<path class="rule" d="M24 48H456"/>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6846;0.7077;0.9538;0.9769;1"/><text class="mono" x="24" y="70">glass</text><text class="mono m" x="190" y="70">tower</text><text class="mono" x="456" y="70" text-anchor="end">74%</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6962;0.7192;0.9538;0.9769;1"/><text class="mono" x="24" y="92">brick</text><text class="mono m" x="190" y="92">podium</text><text class="mono" x="456" y="92" text-anchor="end">19%</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7077;0.7308;0.9538;0.9769;1"/><text class="mono" x="24" y="114">metal panel</text><text class="mono m" x="190" y="114">crown</text><text class="mono" x="456" y="114" text-anchor="end">7%</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7192;0.7423;0.9538;0.9769;1"/><text class="mono m" x="24" y="136">concrete</text><text class="mono m" x="190" y="136">core</text><text class="mono m" x="456" y="136" text-anchor="end">left out</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7385;0.7615;0.9538;0.9769;1"/><path class="arrow" d="M240 152V168"/><path class="acc" d="M235 166L240 174L245 166z"/></g>
+<rect class="pcard" x="12" y="178" width="456" height="110"/>
+<text class="hd acc" x="24" y="200">PROMPT</text>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8923;0.9154;0.9538;0.9769;1"/><text class="mono acc" x="456" y="200" text-anchor="end">→ Gemini</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7615;0.7846;0.9538;0.9769;1"/><text class="t" x="24" y="222">Clear glass curtain wall on the tower, a red</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7923;0.8154;0.9538;0.9769;1"/><text class="t" x="24" y="241">brick podium with a glazed storefront and a</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8231;0.8462;0.9538;0.9769;1"/><text class="t" x="24" y="260">dark bronze anodized aluminium crown. Keep the</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.8538;0.8769;0.9538;0.9769;1"/><text class="t" x="24" y="279">geometry and camera of the base render.</text></g>
+<rect class="frame" x="1" y="1" width="478" height="298" opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6769;0.6923;0.9538;0.9692;1"/></rect>
+</svg>
+        <figcaption><span class="n">04</span>Library to prompt</figcaption>
+        <p class="fig-note">A JSON library feeds the Claude skill, which adds the references and design constraints and writes the prompt for Gemini.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="t-review">
+    <h2 class="title" id="t-review">Multi-agent review &amp; refinement</h2>
+    <p class="subtitle">Round by round, before a designer sees it</p>
+    <p class="band-note">With many AI rendering tools, generating an image feels like a lottery. Here, different agents check each image against the references and the design requirements, refine the prompt and regenerate, before the result reaches a designer.</p>
+    <div class="lane-scroll">
+<svg class="viz" id="review-svg" viewBox="0 0 1160 324" role="img" aria-label="Three review agents check each candidate image from Gemini against the reference and the brief. Round 1 finds two issues, an extra floor and a crown that is not bronze; the prompt is refined and the image regenerated. Round 2 finds one issue. Round 3 passes all three checks, and the image goes to the designer for final approval.">
+<rect class="pill" x="20" y="60" width="180" height="220"/>
+<text class="hd" x="36" y="84">REFERENCE</text>
+<text class="tm sm" x="36" y="268">Base render + brief</text>
+<rect class="base" x="62" y="130" width="96" height="78"/><rect class="m-l metal" x="62" y="130" width="96" height="16"/><rect class="m-l glass" x="62" y="146" width="96" height="62"/><path class="thin" d="M81.2 146V208 M100.4 146V208 M119.6 146V208 M138.8 146V208 M62 164H158 M62 182H158 M62 200H158 M70 130V146 M78 130V146 M86 130V146 M94 130V146 M102 130V146 M110 130V146 M118 130V146 M126 130V146 M134 130V146 M142 130V146 M150 130V146"/><rect class="m-l brick" x="38" y="208" width="144" height="38"/><path class="thin" d="M38 216H182 M38 224H182 M38 232H182 M38 240H182"/><path class="edge" d="M30 246H190"/>
+<path class="wire2" d="M200 170H236"/><path class="wire2-h" d="M238 170l-8 -4.5v9z"/>
+<rect class="pill" x="240" y="60" width="180" height="220"/>
+<text class="hd" x="256" y="84">GEMINI</text>
+<text class="tm sm" x="256" y="268">Candidate image</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0533;0.0700;0.2800;0.2967;1"/><text class="hd acc" x="404" y="84" text-anchor="end">ROUND 1</text><rect class="base" x="282" y="112" width="96" height="96"/><rect class="m-l conc" x="282" y="112" width="96" height="16"/><rect class="m-l glass" x="282" y="128" width="96" height="80"/><path class="thin" d="M301.2 128V208 M320.4 128V208 M339.6 128V208 M358.8 128V208 M282 146H378 M282 164H378 M282 182H378 M282 200H378 M290 112V128 M298 112V128 M306 112V128 M314 112V128 M322 112V128 M330 112V128 M338 112V128 M346 112V128 M354 112V128 M362 112V128 M370 112V128"/><rect class="m-l brick" x="258" y="208" width="144" height="38"/><path class="thin" d="M258 216H402 M258 224H402 M258 232H402 M258 240H402"/><path class="edge" d="M250 246H410"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2933;0.3100;0.5067;0.5233;1"/><text class="hd acc" x="404" y="84" text-anchor="end">ROUND 2</text><rect class="base" x="282" y="130" width="96" height="78"/><rect class="m-l conc" x="282" y="130" width="96" height="16"/><rect class="m-l glass" x="282" y="146" width="96" height="62"/><path class="thin" d="M301.2 146V208 M320.4 146V208 M339.6 146V208 M358.8 146V208 M282 164H378 M282 182H378 M282 200H378 M290 130V146 M298 130V146 M306 130V146 M314 130V146 M322 130V146 M330 130V146 M338 130V146 M346 130V146 M354 130V146 M362 130V146 M370 130V146"/><rect class="m-l brick" x="258" y="208" width="144" height="38"/><path class="thin" d="M258 216H402 M258 224H402 M258 232H402 M258 240H402"/><path class="edge" d="M250 246H410"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5200;0.5367;0.9600;0.9767;1"/><text class="hd acc" x="404" y="84" text-anchor="end">ROUND 3</text><rect class="base" x="282" y="130" width="96" height="78"/><rect class="m-l metal" x="282" y="130" width="96" height="16"/><rect class="m-l glass" x="282" y="146" width="96" height="62"/><path class="thin" d="M301.2 146V208 M320.4 146V208 M339.6 146V208 M358.8 146V208 M282 164H378 M282 182H378 M282 200H378 M290 130V146 M298 130V146 M306 130V146 M314 130V146 M322 130V146 M330 130V146 M338 130V146 M346 130V146 M354 130V146 M362 130V146 M370 130V146"/><rect class="m-l brick" x="258" y="208" width="144" height="38"/><path class="thin" d="M258 216H402 M258 224H402 M258 232H402 M258 240H402"/><path class="edge" d="M250 246H410"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1067;0.1233;0.2800;0.2967;1"/><rect class="flag" x="278" y="108" width="104" height="40"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3600;0.3767;0.5067;0.5233;1"/><rect class="flag" x="278" y="126" width="104" height="22"/></g>
+<path class="wire2" d="M420 170H466"/><path class="wire2-h" d="M468 170l-8 -4.5v9z"/>
+<text class="hd" x="470" y="52">REVIEW AGENTS</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1000;0.1167;0.2800;0.2967;1"/><text class="hd acc" x="830" y="52" text-anchor="end">2 ISSUES</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3400;0.3567;0.5067;0.5233;1"/><text class="hd acc" x="830" y="52" text-anchor="end">1 ISSUE</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5667;0.5833;0.9600;0.9767;1"/><text class="hd acc" x="830" y="52" text-anchor="end">0 ISSUES</text></g>
+<rect class="pill" x="470" y="70" width="360" height="56"/>
+<text class="lnm" x="486" y="94">GEOMETRY AGENT</text>
+<text class="tm sm" x="486" y="114">Massing and camera</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1067;0.1233;0.2800;0.2967;1"/><path class="xmark" d="M700 96 l8 8 M708 96 l-8 8"/><text class="fail" x="718" y="104">Extra floor</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3467;0.3633;0.5067;0.5233;1"/><path class="okmark" d="M700 101 l3.5 3.5 l7 -8"/><text class="tm sm" x="718" y="104">Pass</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5733;0.5900;0.9600;0.9767;1"/><path class="okmark" d="M700 101 l3.5 3.5 l7 -8"/><text class="tm sm" x="718" y="104">Pass</text></g>
+<rect class="pill" x="470" y="142" width="360" height="56"/>
+<text class="lnm" x="486" y="166">MATERIAL AGENT</text>
+<text class="tm sm" x="486" y="186">Material library</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1267;0.1433;0.2800;0.2967;1"/><path class="xmark" d="M700 168 l8 8 M708 168 l-8 8"/><text class="fail" x="718" y="176">Crown not bronze</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3667;0.3833;0.5067;0.5233;1"/><path class="xmark" d="M700 168 l8 8 M708 168 l-8 8"/><text class="fail" x="718" y="176">Crown not bronze</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5933;0.6100;0.9600;0.9767;1"/><path class="okmark" d="M700 173 l3.5 3.5 l7 -8"/><text class="tm sm" x="718" y="176">Pass</text></g>
+<rect class="pill" x="470" y="214" width="360" height="56"/>
+<text class="lnm" x="486" y="238">BRIEF AGENT</text>
+<text class="tm sm" x="486" y="258">Design requirements</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1467;0.1633;0.2800;0.2967;1"/><path class="okmark" d="M700 245 l3.5 3.5 l7 -8"/><text class="tm sm" x="718" y="248">Pass</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3867;0.4033;0.5067;0.5233;1"/><path class="okmark" d="M700 245 l3.5 3.5 l7 -8"/><text class="tm sm" x="718" y="248">Pass</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6133;0.6300;0.9600;0.9767;1"/><path class="okmark" d="M700 245 l3.5 3.5 l7 -8"/><text class="tm sm" x="718" y="248">Pass</text></g>
+<path class="loop" d="M650 270V300H330V286"/><path class="loop-h" d="M325 291L330 281L335 291z"/>
+<text class="tm sm" x="490" y="316" text-anchor="middle">Refine the prompt, regenerate</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2000;0.2167;0.2600;0.2767;1"/><path class="loop on" d="M650 270V300H330V286"/><path class="loop-h on" d="M325 291L330 281L335 291z"/><text class="acc sm" x="490" y="316" text-anchor="middle">Refine the prompt, regenerate</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4267;0.4433;0.4867;0.5033;1"/><path class="loop on" d="M650 270V300H330V286"/><path class="loop-h on" d="M325 291L330 281L335 291z"/><text class="acc sm" x="490" y="316" text-anchor="middle">Refine the prompt, regenerate</text></g>
+<path class="wire2" d="M830 170H876"/><path class="wire2-h" d="M878 170l-8 -4.5v9z"/>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6533;0.6700;0.9600;0.9767;1"/><path class="wire-on" d="M830 170H876"/><path class="wire-on-h" d="M878 170l-8 -4.5v9z"/></g>
+<rect class="pill arc" x="880" y="60" width="260" height="220"/>
+<text class="hd" x="896" y="84">DESIGNER</text>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6800;0.6967;0.9600;0.9767;1"/><rect class="base" x="962" y="130" width="96" height="78"/><rect class="m-l metal" x="962" y="130" width="96" height="16"/><rect class="m-l glass" x="962" y="146" width="96" height="62"/><path class="thin" d="M981.2 146V208 M1000.4 146V208 M1019.6 146V208 M1038.8 146V208 M962 164H1058 M962 182H1058 M962 200H1058 M970 130V146 M978 130V146 M986 130V146 M994 130V146 M1002 130V146 M1010 130V146 M1018 130V146 M1026 130V146 M1034 130V146 M1042 130V146 M1050 130V146"/><rect class="m-l brick" x="938" y="208" width="144" height="38"/><path class="thin" d="M938 216H1082 M938 224H1082 M938 232H1082 M938 240H1082"/><path class="edge" d="M930 246H1090"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="15s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7333;0.7500;0.9600;0.9767;1"/><path class="okmark acc-s" d="M896 262 l3.5 3.5 l7 -8"/><text class="t" x="914" y="268">Final approval</text></g>
+</svg>
+    </div>
+    <div class="principle">
+      <strong>Goal</strong>
+      Results that are more predictable, consistent and controllable, with designers in charge of the final approval.
+    </div>
+  </section>
+  <section class="wrap fold-sec" aria-labelledby="t-code">
+    <details class="fold">
+      <summary>
+        <span class="fold-head"><h2 class="title" id="t-code">Code structure</h2></span>
+        <span class="fold-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="spread fold-body">
+        <div class="copy">
+          <p>Skills hold only their own task logic: rules, references and prompt templates. Everything that talks to the model or handles images lives once, in a shared layer.</p>
+          <div class="principle">
+            <strong>Shared service layer</strong>
+            Skills share one Gemini client instead of each writing their own, so there is less code to maintain as the team adds skills.
+          </div>
+        </div>
+        <ul class="tree" aria-label="Folder structure">
+          <li class="dir"><code>ai-rendering-library/</code><span>The library</span></li>
+          <li class="dir" style="--d:1"><code>skills/</code><span>Reusable professional workflows</span></li>
+          <li class="dir" style="--d:2"><code>locked-reference-build/</code><span>Reference locking and iteration</span></li>
+          <li class="file" style="--d:3"><code>SKILL.md</code><span>Execution rules</span></li>
+          <li class="dir" style="--d:3"><code>references/</code><span>Reference material and constraints</span></li>
+          <li class="dir" style="--d:3"><code>templates/</code><span>Prompt templates</span></li>
+          <li class="dir" style="--d:1"><code>shared/</code><span>Modules every skill shares</span></li>
+          <li class="file" style="--d:2"><code>gemini_client.py</code><span>Gemini API wrapper</span></li>
+          <li class="file" style="--d:2"><code>prompt_builder.py</code><span>Automatic prompt assembly, materials included</span></li>
+          <li class="file" style="--d:2"><code>image_processor.py</code><span>Input and output image handling</span></li>
+          <li class="file" style="--d:2"><code>evaluation.py</code><span>Assisted quality evaluation</span></li>
+          <li class="dir" style="--d:1"><code>bim_to_prompt/</code><span>Material data from Revit</span></li>
+          <li class="file" style="--d:2"><code>extract_materials.py</code><span>Revit API: facade elements and their materials</span></li>
+          <li class="file" style="--d:2"><code>clean_materials.py</code><span>Filter, deduplicate, standardize, classify</span></li>
+          <li class="file" style="--d:2"><code>pixel_coverage.py</code><span>Each material's share of the image, from the mask</span></li>
+          <li class="dir" style="--d:1"><code>projects/</code><span>Inputs for each project</span></li>
+          <li class="file" style="--d:2"><code>material_library.json</code><span>Confirmed materials, by share of the image</span></li>
+          <li class="dir" style="--d:1"><code>outputs/</code><span>Results and iteration records</span></li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <section class="wrap strip-end" aria-label="Renderings from practice work">
+    <figure class="strip">
+      <div class="strip-window">
+        <div class="strip-track">
+          <img src="../media/rendering/render-03.jpg?v=42e9a5127b" width="1400" height="782" alt="Rendering of a curved bronze podium with a double-height glazed lobby at street level">
+          <img src="../media/rendering/render-05.jpg?v=7fe546efda" width="1400" height="782" alt="Rendering of a mixed-use podium at sunset, with retail at grade and amenity floors above">
+          <img src="../media/rendering/render-04.jpg?v=e4e607f482" width="1400" height="782" alt="Rendering of a podium street front with bronze fins and a restaurant at grade">
+          <img src="../media/rendering/render-06.jpg?v=b53e178582" width="1400" height="783" alt="Rendering of a podium main entrance with street trees along the sidewalk">
+          <img src="../media/rendering/render-03.jpg?v=42e9a5127b" width="1400" height="782" alt="" aria-hidden="true">
+          <img src="../media/rendering/render-05.jpg?v=7fe546efda" width="1400" height="782" alt="" aria-hidden="true">
+          <img src="../media/rendering/render-04.jpg?v=e4e607f482" width="1400" height="782" alt="" aria-hidden="true">
+          <img src="../media/rendering/render-06.jpg?v=b53e178582" width="1400" height="783" alt="" aria-hidden="true">
+        </div>
+      </div>
+      <figcaption>Renderings from practice work</figcaption>
+    </figure>
+  </section>
+</main>
+
+<script>
+  (() => {
+    const svg = document.getElementById("arch-svg");
+    const play = document.getElementById("arch-play");
+    const buttons = [...document.querySelectorAll("#arch-steps button")];
+    if (!svg || !svg.pauseAnimations) return;
+    const LOOP = 14;
+    const starts = buttons.map((b) => Number(b.dataset.at));
+    const setPlaying = (on) => {
+      if (on) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+      play.textContent = on ? "Pause" : "Play";
+      play.setAttribute("aria-pressed", String(!on));
+    };
+    const mark = () => {
+      const t = svg.getCurrentTime() % LOOP;
+      let current = 0;
+      starts.forEach((s, i) => { if (t >= s) current = i; });
+      buttons.forEach((b, i) => (i === current ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+      requestAnimationFrame(mark);
+    };
+    play.addEventListener("click", () => setPlaying(svg.animationsPaused()));
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const loopStart = Math.floor(svg.getCurrentTime() / LOOP) * LOOP;
+      svg.setCurrentTime(loopStart + Number(b.dataset.at) + 0.4);
+      setPlaying(false);
+    }));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      svg.setCurrentTime(0.4);
+      setPlaying(false);
+    }
+    mark();
+  })();
+  (() => {
+    const svgs = [...document.querySelectorAll("svg.viz")];
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    svgs.forEach((svg) => {
+      if (!svg.pauseAnimations) return;
+      svg.setCurrentTime(svg.id === "lane-svg" ? 0.5 : svg.id === "review-svg" ? 13.5 : 12.2);
+      svg.pauseAnimations();
+    });
+  })();
+</script>
+
+</body>
+</html>

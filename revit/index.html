@@ -1,0 +1,2582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Design Automation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fafbfc'/%3E%3Cpath d='M7 9 24 6 26 23 9 26Z' fill='none' stroke='%23d23630' stroke-width='2.5' stroke-dasharray='5 3'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<style>.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}.tabs-in{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}.tabs-in::-webkit-scrollbar{display:none}@media (min-width:720px){.tabs-in{padding:0 max(40px,env(safe-area-inset-right,0px)) 0 max(40px,env(safe-area-inset-left,0px));gap:40px}}.tabs a{display:flex;align-items:baseline;gap:10px;padding:17px 0 14px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font:600 .74rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:color .15s ease,border-color .15s ease}.tabs a:hover{color:var(--ink)}.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.tabs-n{font-variant-numeric:tabular-nums;color:var(--line)}.tabs a[aria-current=page] .tabs-n{color:var(--accent)}.tabs-s{display:none}@media (max-width:600px){.tabs-in{gap:18px}.tabs a{gap:7px;font-size:.7rem;letter-spacing:.08em}.tabs-f{display:none}.tabs-s{display:inline}}@media (max-width:360px){.tabs-in{gap:12px}.tabs a{gap:5px;letter-spacing:.04em}}</style>
+<nav class="tabs" aria-label="Projects"><div class="tabs-in"><a href="../"><span class="tabs-n">01</span><span class="tabs-f">Site Viewer</span><span class="tabs-s">Site Viewer</span></a><a href="../rendering/"><span class="tabs-n">02</span><span class="tabs-f">Rendering Pipeline</span><span class="tabs-s">Rendering</span></a><a href="../revit/" aria-current="page"><span class="tabs-n">03</span><span class="tabs-f">Design Automation</span><span class="tabs-s">Automation</span></a></div></nav>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@500;600&display=swap">
+<style>
+  :root {
+    --paper: #fafbfc;
+    --panel: #ffffff;
+    --ink: #2f3133;
+    --muted: #686c70;
+    --rule: #dfe1e0;
+    --line: #8f9599;
+    --accent: #d23630;
+    --display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --max: 1240px;
+    --tg: #e9f5ee; --tg-s: #a6d3b6; --tg-i: #2f8a55;
+    --tp: #f1ecf8; --tp-s: #cbbce6; --tp-i: #6b4fa8;
+    --ta: #fdf5df; --ta-s: #ecd08a; --ta-i: #a87412;
+    --tb: #eaf1fb; --tb-s: #adc6ea; --tb-i: #2f62a8;
+    --tn: #f2f4f6; --tn-s: #d5d9dd; --tn-i: #686c70;
+    --shade: #f1f3f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141617;
+      --panel: #1c1f21;
+      --ink: #e6e7e6;
+      --muted: #9b9fa2;
+      --rule: #2d3133;
+      --line: #6b7276;
+      --accent: #ee5b50;
+      --tg: #18271f; --tg-s: #2f5a41; --tg-i: #6cc493;
+      --tp: #221d2c; --tp-s: #4b3e66; --tp-i: #b39ae6;
+      --ta: #2a2314; --ta-s: #6b5521; --ta-i: #e2b453;
+      --tb: #18212e; --tb-s: #33507a; --tb-i: #7fa8e6;
+      --tn: #1f2326; --tn-s: #3a4045; --tn-i: #9b9fa2;
+      --shade: #191c1e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #141617;
+    --panel: #1c1f21;
+    --ink: #e6e7e6;
+    --muted: #9b9fa2;
+    --rule: #2d3133;
+    --line: #6b7276;
+    --accent: #ee5b50;
+    --tg: #18271f; --tg-s: #2f5a41; --tg-i: #6cc493;
+    --tp: #221d2c; --tp-s: #4b3e66; --tp-i: #b39ae6;
+    --ta: #2a2314; --ta-s: #6b5521; --ta-i: #e2b453;
+    --tb: #18212e; --tb-s: #33507a; --tb-i: #7fa8e6;
+    --tn: #1f2326; --tn-s: #3a4045; --tn-i: #9b9fa2;
+    --shade: #191c1e;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 720px) {
+    .wrap {
+      padding-left: max(40px, env(safe-area-inset-left, 0px));
+      padding-right: max(40px, env(safe-area-inset-right, 0px));
+    }
+  }
+  .title {
+    font: 600 1.05rem/1.3 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .top {
+    padding-block: 40px 36px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .top .eyebrow {
+    font: 500 0.75rem/1 var(--display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+  .top h1 {
+    font: 600 clamp(2.2rem, 6vw, 3.6rem)/1.02 var(--display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .top h1 .line {
+    display: block;
+    width: 3.2rem;
+    height: 3px;
+    background: var(--accent);
+    margin-top: 18px;
+  }
+  .lead {
+    max-width: 62ch;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    margin: 22px 0 0;
+  }
+
+  .stack {
+    display: grid;
+    gap: 5px;
+    max-width: 640px;
+    margin: 22px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .stack div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+  }
+  .stack dt {
+    font: 600 0.7rem/1.4 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .stack dd {
+    margin: 0;
+    font: 400 0.84rem/1.45 var(--mono);
+    color: var(--muted);
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 40px 64px;
+  }
+  .tool-card {
+    min-width: 0;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    transition: border-color 0.15s ease;
+  }
+  .tool-card:hover,
+  .tool-card[open] {
+    border-color: var(--line);
+  }
+  .tool-card > summary {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    padding: 20px 24px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .tool-card > summary::-webkit-details-marker {
+    display: none;
+  }
+  .tool-card > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .tool-card[open] > summary {
+    border-bottom: 1px solid var(--rule);
+  }
+  .tc-art svg {
+    display: block;
+    width: 96px;
+    height: auto;
+  }
+  .tc-art .a-sheet { fill: var(--paper); stroke: var(--line); stroke-width: 1; }
+  .tc-art .a-strip { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .tc-art .a-vp { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .tc-art .a-hot { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.25; }
+  .tc-art .a-ghost { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 2; }
+  .tc-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 0;
+    font: 600 1.05rem/1.3 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .tc-kind {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    color: var(--accent);
+    font: 600 0.62rem/1.3 var(--display);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+  .tc-desc {
+    display: block;
+    max-width: 68ch;
+    margin-top: 6px;
+  }
+  .tc-tags {
+    display: block;
+    margin-top: 10px;
+    font: 600 0.7rem/1.2 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tc-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 600 0.72rem/1 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .tc-toggle::before {
+    content: "Open";
+  }
+  .tool-card[open] .tc-toggle::before {
+    content: "Close";
+  }
+  .tc-toggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  .tool-card[open] .tc-toggle::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  .tc-body {
+    padding: 0 24px 8px;
+  }
+  .tc-body .stack {
+    max-width: none;
+    margin: 0;
+    padding: 24px 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tc-body .item {
+    padding-block: 32px 40px;
+  }
+  .tc-body .wh {
+    margin-top: 0;
+  }
+  .tc-body .arch {
+    padding-block: 32px 24px;
+  }
+  @media (max-width: 560px) {
+    .tool-card > summary {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      padding: 18px 16px;
+    }
+    .tc-art {
+      display: none;
+    }
+    .tc-body {
+      padding: 0 16px 8px;
+    }
+  }
+
+  .tc-top {
+    display: grid;
+    gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 900px) {
+    .tc-top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+    }
+  }
+  .tc-top .stack {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .dlab {
+    margin: 0 0 12px;
+    font: 600 0.72rem/1.2 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .outcomes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .outcomes li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+  .outcomes li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.42em;
+    width: 8px;
+    height: 4px;
+    border-left: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg);
+  }
+  .detail {
+    padding-block: 32px 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .detail-grid {
+    display: grid;
+    gap: 20px;
+    margin-top: 18px;
+  }
+  @media (min-width: 980px) {
+    .detail-grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .dpanel {
+    margin: 0;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .dpanel figcaption {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .dscroll {
+    overflow-x: auto;
+  }
+  .dt {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .dt-graph {
+    min-width: 470px;
+  }
+  .dt-logic {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .tc-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 20px 0 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .tc-link-k {
+    font: 600 0.7rem/1 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tc-link a {
+    font: 500 0.9rem/1.4 var(--mono);
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .tc-link a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tc-link a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .rv-grid {
+    display: grid;
+    gap: 20px;
+    margin-top: 18px;
+  }
+  @media (min-width: 1200px) {
+    .rv-grid {
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      align-items: start;
+    }
+  }
+  .rpanel {
+    margin: 0;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .rpanel .dlab {
+    margin-bottom: 6px;
+  }
+  .rtitle {
+    margin: 0;
+    font: 600 0.98rem/1.35 var(--body);
+  }
+  .rdesc {
+    margin: 4px 0 14px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .rscroll {
+    overflow-x: auto;
+  }
+  .rv {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .rhint {
+    display: none;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 699px) {
+    .rv-excel {
+      min-width: 450px;
+    }
+    .rv-dyn {
+      min-width: 560px;
+    }
+    .rhint {
+      display: block;
+    }
+  }
+  .rv-logic {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .rv .xw { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .xi { fill: none; stroke: var(--muted); stroke-width: 1; }
+  .rv .xil { fill: none; stroke: var(--muted); stroke-width: 1; }
+  .rv .xt { fill: var(--ink); font: 600 11px var(--body); }
+  .rv .xh { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+  .rv .xl { fill: var(--muted); font: 500 9.5px var(--body); }
+  .rv .xc { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .rv .xsel { fill: var(--accent); fill-opacity: 0.08; stroke: var(--accent); stroke-width: 2; }
+  .rv .xb { fill: var(--ink); font: 600 10px var(--body); }
+  .rv .xv { fill: var(--ink); font: 400 10px var(--body); }
+  .rv .xline { stroke: var(--rule); stroke-width: 1; }
+  .rv .xtab { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .rv .xtab-on { stroke: var(--line); }
+  .rv .xtt { fill: var(--ink); font: 600 9.5px var(--body); }
+  .rv .xtm { fill: var(--muted); font: 500 9.5px var(--body); }
+  .rv .xacc { stroke: var(--accent); stroke-width: 2; }
+  .rv .xnote { fill: var(--accent); font: 600 9.5px var(--mono); }
+  .rv .dcanvas { fill: var(--paper); }
+  .rv .dgrid { fill: none; stroke: var(--rule); stroke-width: 0.6; }
+  .rv .db { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .db-hot { stroke: var(--accent); stroke-width: 1.5; }
+  .rv .dh { fill: var(--ink); }
+  .rv .dh-hot { fill: var(--accent); }
+  .rv .dn { fill: var(--panel); font: 600 9px var(--mono); }
+  .rv .dt { fill: var(--ink); font: 500 9px var(--mono); }
+  .rv .dt2 { fill: var(--muted); font: italic 500 9px var(--mono); }
+  .rv .dv { fill: var(--muted); font: 500 9px var(--mono); }
+  .rv .dp { fill: var(--ink); }
+  .rv .dpd { fill: var(--panel); stroke: var(--muted); stroke-width: 1; }
+  .rv .dw { fill: none; stroke: var(--muted); stroke-width: 1.3; }
+  .rv .lb { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .lb-hot { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); }
+  .rv .ld { fill: var(--paper); stroke: var(--line); stroke-width: 1; }
+  .rv .ltx { fill: var(--ink); font: 500 11px var(--body); }
+  .rv .ltb { font-weight: 600; }
+  .rv .llb { fill: var(--muted); font: 500 9.5px var(--mono); }
+  .rv .lsub { fill: var(--muted); font: 500 9.5px var(--mono); }
+  .rv .lerr { fill: var(--accent); font: 600 9.5px var(--mono); }
+  .rv .la { fill: none; stroke: var(--line); stroke-width: 1.3; }
+  .rv .la-err { stroke: var(--accent); stroke-dasharray: 4 3; }
+  .rv .lh { fill: var(--line); }
+  .rv .lhe { fill: var(--accent); }
+  .rv .sp { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .sbo { fill: none; stroke: var(--ink); stroke-width: 1; }
+  .rv .tbl { fill: var(--muted); font: 600 7.5px var(--display); letter-spacing: 0.1em; }
+  .rv .tbv { fill: var(--ink); font: 600 10px var(--body); }
+  .rv .tbn { fill: var(--ink); font: 600 20px var(--display); }
+  .rv .tbline { stroke: var(--rule); stroke-width: 1; }
+  .rv .sg { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .rv .sh { stroke: var(--line); stroke-width: 0.6; }
+  .rv .sb { fill: var(--paper); stroke: var(--ink); stroke-width: 0.8; }
+  .rv .sbd { fill: var(--panel); stroke: var(--ink); stroke-width: 0.9; }
+  .rv .sw { fill: none; stroke: var(--line); stroke-width: 0.5; }
+  .rv .st { stroke: var(--muted); stroke-width: 0.8; }
+  .rv .sc { fill: var(--panel); stroke: var(--muted); stroke-width: 0.8; }
+  .rv .vtc { fill: none; stroke: var(--ink); stroke-width: 1; }
+  .rv .vtn { fill: var(--ink); font: 600 7px var(--body); }
+  .rv .vtt { fill: var(--ink); font: 600 9px var(--body); }
+  .rv .vts { fill: var(--muted); font: 500 8px var(--body); }
+  .rv .vtl { stroke: var(--ink); stroke-width: 1; }
+  .rv .ghost2 { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; }
+  .rv .mv { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .rv .mvt { fill: var(--accent); font: 600 9px var(--mono); }
+  .rv .gst { fill: var(--accent); font: 500 8.5px var(--mono); }
+
+  .tool-card {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tc-hero {
+    display: grid;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 900px) {
+    .tc-hero {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+  }
+  .tc-eyebrow {
+    margin: 0 0 10px;
+    font: 600 0.72rem/1 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tc-eyebrow::after {
+    content: " —";
+  }
+  .tc-h {
+    margin: 0;
+    font: 600 1.7rem/1.2 var(--body);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .tc-p {
+    margin: 12px 0 0;
+    max-width: 58ch;
+    color: var(--muted);
+  }
+  .tc-body .tc-hero .stack {
+    margin: 20px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 0;
+  }
+  .tc-outcomes {
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--shade);
+  }
+  .tc-oh {
+    margin: 0 0 12px;
+    font: 600 1.02rem/1.3 var(--body);
+  }
+  .outcomes2 {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .outcomes2 li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+  .outcomes2 svg {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tc-h2 {
+    margin: 0;
+    font: 600 1.2rem/1.3 var(--body);
+  }
+  .tc-body .arch .subtitle {
+    font: 400 0.95rem/1.4 var(--body);
+  }
+  .tc-body .arch-scroll {
+    border-radius: 12px;
+  }
+  .arch .tg { fill: var(--tg); stroke: var(--tg-s); }
+  .arch .tp { fill: var(--tp); stroke: var(--tp-s); }
+  .arch .ta { fill: var(--ta); stroke: var(--ta-s); }
+  .arch .tb { fill: var(--tb); stroke: var(--tb-s); }
+  .arch .tn { fill: var(--tn); stroke: var(--tn-s); }
+  .arch .tgi { fill: var(--tg-s); }
+  .arch .tpi { fill: var(--tp-s); }
+  .arch .tai { fill: var(--ta-s); }
+  .arch .tbi { fill: var(--tb-s); }
+  .arch .tni { fill: var(--tn-s); }
+  .arch .ig { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .arch .tc-name, .arch text.name { font: 600 13.5px var(--body); letter-spacing: 0; }
+  .arch .pill { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .tc-body .rpanel {
+    padding: 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--shade);
+  }
+  .rhead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+  .rnum {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--panel);
+    font: 600 0.78rem/1 var(--body);
+  }
+  .rhead .rtitle {
+    font: 600 1.02rem/1.3 var(--body);
+  }
+  .rcard {
+    padding: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+  .rv .xi, .rv .xil { stroke: var(--tg-i); }
+  .rv .db-hot { fill: var(--ta); stroke: var(--ta-s); stroke-width: 1.5; }
+  .rv .dh-hot { fill: var(--ta-i); }
+  .rv .ld { fill: var(--tb); stroke: var(--tb-s); }
+  .rv .lb-act { fill: var(--tg); stroke: var(--tg-s); }
+  .rv .sc { fill: var(--tg); stroke: var(--tg-i); }
+  .rv .st { stroke: var(--tg-i); }
+
+  .tc-art .a-dim { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+  .tc-src {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .tc-src a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .tc-src a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tc-body .detail + .detail {
+    border-top: 1px solid var(--rule);
+  }
+  .tc-art .a-band { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 1.2; }
+  @media (min-width: 1200px) {
+    .rv-grid.sp-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .rv-grid.sp-grid .sp-wide { grid-column: 1 / -1; }
+  .rv .sx-glyph { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rv .sx-rep { fill: var(--ink); font: 500 11px var(--mono); }
+  .rv .sx-rep.acc { fill: var(--accent); }
+  .rv .sx-press { fill: none; stroke: var(--accent); stroke-width: 2; }
+  @media (max-width: 699px) {
+    .sx-win { min-width: 680px; }
+  }
+  .rv .sx-slab { fill: var(--tn); stroke: var(--line); stroke-width: 1; }
+  .rv .sx-slab-e { fill: var(--tn-s); fill-opacity: 0.55; stroke: var(--line); stroke-width: 0.8; stroke-dasharray: 3 2; }
+  .rv .sx-ceil { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 5 4; }
+  .rv .sx-glass { fill: var(--tb); stroke: var(--tb-s); stroke-width: 1; }
+  .rv .sx-span { fill: var(--ta-s); stroke: var(--ta-i); stroke-width: 1; }
+  .rv .sx-glass-e { fill: var(--tb); fill-opacity: 0.62; }
+  .rv .sx-span-e { fill: var(--ta-s); }
+  .rv .sx-tr { stroke: var(--ink); stroke-width: 1.2; }
+  .rv .sx-mul { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+  .rv .sx-wall { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+  .rv .sx-dim { fill: none; stroke: var(--ink); stroke-width: 1; }
+  .rv .sx-lvl { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 6 4; }
+  .rv .sx-hot { fill: var(--accent); fill-opacity: 0.28; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .rv .sx-lab { fill: var(--ink); font: 600 10px var(--display); letter-spacing: 0.1em; }
+  .rv .sx-mut { fill: var(--muted); font: 400 11px var(--body); }
+  .rv .sx-num { fill: var(--ink); font: 500 11px var(--mono); }
+  .rv .sx-tag { fill: var(--muted); font: 500 11px var(--mono); }
+  .rv .sx-tag.acc, .rv .sx-st.acc { fill: var(--accent); }
+  .rv .sx-st { fill: var(--ink); font: 500 12px var(--body); }
+  .rv .sx-n { font-weight: 700; }
+  .tc-art .a-hot { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.25; }
+  .rv-grid.ly-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) {
+    .rv-grid.ly-grid { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); }
+  }
+  .rv-grid.ly-grid .ly-wide { grid-column: 1 / -1; }
+  .ly-win { max-width: 360px; margin: 0 auto; }
+  .rcard.ly-shot { padding: 0; overflow: hidden; background: #262626; }
+  .ly-shot img { display: block; width: 100%; height: auto; }
+  .ly-lay { max-width: 900px; margin: 0 auto; }
+  .rv .ly-lab { fill: var(--ink); font: 600 10.5px var(--body); }
+  .rv .ly-rep { fill: var(--ink); font: 500 10px var(--mono); }
+  .rv .ly-rep.acc { fill: var(--accent); }
+  .rv .ly-bar { fill: #2f74d0; }
+  .rv-grid.ly-grid .rhead .rnum:empty { display: none; }
+  .rv .ly-page { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .ly-fill { fill: var(--tb); stroke: var(--tb-s); stroke-width: 1; }
+  .rv .ly-fit { fill: var(--panel); stroke: var(--tb-i); stroke-width: 1; stroke-dasharray: 3 2; }
+  .rv .ly-cap { fill: var(--muted); opacity: 0.55; }
+  .rv .ly-txt { fill: var(--ink); opacity: 0.6; }
+  .rv .ly-n { fill: var(--tb-i); font: 600 9px var(--body); }
+  .rv .ly-name { fill: var(--ink); font: 600 11.5px var(--body); }
+  .rv .ly-sub { fill: var(--muted); font: 400 10.5px var(--body); }
+  .ly-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; padding: 18px; }
+  .ly-p { margin: 0; }
+  .ly-tf { position: absolute; color: #333; line-height: 1.3; white-space: nowrap; }
+  .ly-tf-chapter, .ly-tf-title { font-weight: 600; color: #1d1f21; }
+  .ly-tf-contents { line-height: 2.2; }
+  .ly-sheet { container-type: inline-size; position: relative; aspect-ratio: 420 / 297; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.14); overflow: hidden; }
+  .ly-sheet img { position: absolute; display: block; max-width: none; background: #f4f5f6; }
+  .ly-sheet img.ly-fill { object-fit: cover; }
+  .ly-sheet img.ly-fit { object-fit: contain; }
+  .ly-capt { position: absolute; font: 400 clamp(6px, 0.62vw, 8.5px)/1.2 var(--body); color: #444; padding-top: 0.4%; }
+  .ly-hdr { position: absolute; top: 4.4%; left: 3.6%; font: 600 clamp(5px, 0.55vw, 7.5px)/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: #888; }
+  .ly-num { position: absolute; right: 2.6%; bottom: 2%; font: 400 clamp(5px, 0.55vw, 7.5px)/1 var(--body); color: #999; }
+  .ly-p figcaption { margin-top: 8px; font: 500 0.85rem/1.4 var(--body); color: var(--muted); }
+  @media (max-width: 699px) {
+    .ly-lay { min-width: 640px; }
+  }
+  .rv .uw { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .ul { stroke: var(--rule); stroke-width: 1; }
+  .rv .ut { fill: var(--ink); font: 500 10px var(--body); }
+  .rv .uc { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .rv .uhb { fill: var(--ink); font: 700 15px var(--body); }
+  .rv .uh { fill: var(--ink); font: 600 8.5px var(--body); letter-spacing: 0.04em; }
+  .rv .ux { fill: var(--ink); font: 400 9px var(--body); }
+  .rv .um { fill: var(--muted); font: 400 8px var(--body); }
+  .rv .uin { fill: var(--panel); stroke: var(--line); stroke-width: 0.8; }
+  .rv .ubox { fill: var(--shade); stroke: var(--rule); stroke-width: 1; }
+  .rv .uhi { fill: var(--tb); stroke: var(--tb-s); stroke-width: 1; }
+  .rv .uhx { fill: var(--tb-i); font: 600 9px var(--body); }
+  .rv .ucb { fill: var(--panel); stroke: var(--line); stroke-width: 0.9; }
+  .rv .uck { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .rv .ubtn { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
+  .rv .ubp { fill: #2563eb; stroke: #1d4ed8; stroke-width: 1; }
+  .rv .ubx { fill: var(--ink); font: 600 8.5px var(--body); }
+  .rv .ubw { fill: #ffffff; font: 600 8.5px var(--body); }
+  .rv .pg { fill: none; stroke: var(--muted); stroke-width: 0.6; stroke-dasharray: 8 3 2 3; }
+  .rv .pb { fill: var(--panel); stroke: var(--ink); stroke-width: 0.9; }
+  .rv .pbt { fill: var(--ink); font: 600 8.5px var(--body); }
+  .rv .pw { fill: var(--ink); fill-rule: evenodd; }
+  .rv .pwf { fill: var(--ink); }
+  .rv .po { fill: var(--panel); }
+  .rv .pd { fill: none; stroke: var(--ink); stroke-width: 0.7; }
+  .rv .pt { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .rv .pv { fill: var(--ink); font: 500 8px var(--body); }
+  .rv .rt { fill: var(--ink); font: 600 10.5px var(--body); }
+  .rv .rb { fill: var(--panel); stroke: var(--rule); stroke-width: 1; }
+  .rv .rn { fill: var(--muted); font: 400 9px var(--body); }
+  .rv .rbad { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 1; }
+  .rv .rbadt { fill: var(--accent); font: 600 9px var(--body); }
+  .rv .ph { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 2; }
+  .rv .phv { fill: var(--muted); font: 500 8px var(--body); }
+  .rv .rgood { fill: var(--tg); stroke: var(--tg-s); stroke-width: 1; }
+  .rv .rgoodt { fill: var(--tg-i); font: 600 9px var(--body); }
+  @media (min-width: 1200px) {
+    .dz-grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+    .dz-grid > .rpanel:nth-child(2) {
+      grid-row: span 2;
+    }
+    .dz-grid > .rpanel:nth-child(4) {
+      grid-column: 1 / -1;
+    }
+    .dz-grid > .rpanel:nth-child(4) .rv {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+  }
+  @media (max-width: 699px) {
+    .dz-ui, .dz-plan, .dz-rerun {
+      min-width: 520px;
+    }
+  }
+
+  .item {
+    display: grid;
+    gap: 22px;
+    padding-block: 48px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .item:last-of-type {
+    border-bottom: 0;
+    padding-bottom: 64px;
+  }
+  @media (min-width: 920px) {
+    .item {
+      grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+  }
+  .wh {
+    margin: 20px 0 0;
+    display: grid;
+    gap: 18px;
+  }
+  .wh dt {
+    font: 600 0.72rem/1.4 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .wh dd {
+    margin: 6px 0 0;
+    max-width: 52ch;
+  }
+  .chain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 6px;
+  }
+  .chain li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chain li + li::before {
+    content: "→";
+    color: var(--accent);
+    font: 500 0.85rem/1 var(--mono);
+  }
+  .chain span {
+    padding: 5px 9px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    font: 500 0.82rem/1.3 var(--mono);
+  }
+  .tool {
+    margin: 12px 0 0;
+    font: 600 0.7rem/1 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .diagram {
+    margin: 0;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .subtitle {
+    font: 500 1rem/1.4 var(--display);
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin: 0.35rem 0 0;
+  }
+  .arch {
+    padding-block: 40px 64px;
+  }
+  .arch-scroll {
+    overflow-x: auto;
+    margin-top: 16px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .arch svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+  .arch .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+  .arch .side { fill: var(--paper); stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 3; }
+  .arch .hl { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); stroke-width: 2; }
+  .arch .name { fill: var(--ink); font: 600 12.5px var(--display); letter-spacing: 0.1em; }
+  .arch .txt { fill: var(--muted); font: 400 12.5px var(--body); }
+  .arch .wire { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .arch .wire.back { stroke-dasharray: 6 5; }
+  .arch .head { fill: var(--line); }
+  .arch .token { fill: var(--accent); }
+  .arch .sheet { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+  .arch .badge { fill: var(--accent); }
+  .arch .tick { fill: none; stroke: var(--panel); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .arch .note { fill: var(--muted); font: 500 12px var(--body); }
+  .arch-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-top: 18px;
+  }
+  .arch-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 6px 24px;
+    flex: 1 1 640px;
+    min-width: 0;
+  }
+  .arch-steps button {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px 6px 0;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: 400 0.92rem/1.45 var(--body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .arch-steps .n {
+    font: 600 0.8rem/1.8 var(--display);
+    text-align: right;
+  }
+  .arch-steps button[aria-current="step"] {
+    color: var(--ink);
+    border-left-color: var(--accent);
+  }
+  .arch-steps button[aria-current="step"] .n {
+    color: var(--accent);
+  }
+  .arch-steps button:focus-visible,
+  .arch-play:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .arch-play {
+    flex: 0 0 auto;
+    font: 500 0.85rem/1 var(--body);
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .diagram .dg-tall { display: none; }
+  @media (max-width: 599px) {
+    .diagram .dg-wide { display: none; }
+    .diagram .dg-tall { display: block; }
+  }
+  .diagram figcaption {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .dg text { font-family: var(--body); }
+</style>
+
+<header class="wrap top">
+  <p class="eyebrow">Revit and InDesign tools</p>
+  <h1>Design Automation<span class="line" aria-hidden="true"></span></h1>
+  <p class="lead">Tools for repetitive Revit and InDesign work. Every run leaves a report to check.</p>
+</header>
+
+<main class="wrap tools">
+  <details class="tool-card" id="sheetsync">
+    <summary>
+      <span class="tc-art" aria-hidden="true"><svg viewBox="0 0 96 64"><rect class="a-sheet" x="1" y="1" width="94" height="62"/><rect class="a-strip" x="83" y="1" width="12" height="62"/><rect class="a-vp" x="11" y="10" width="28" height="17"/><rect class="a-vp" x="47" y="10" width="28" height="17"/><rect class="a-hot" x="11" y="37" width="28" height="17"/><rect class="a-ghost" x="47" y="37" width="28" height="17"/></svg></span>
+      <span class="tc-main">
+        <h2 class="tc-name">SheetSync<span class="tc-kind">Dynamo script · Python node</span></h2>
+        <span class="tc-desc">Creates, renames and fills Revit sheets from an Excel list, and reports every row.</span>
+        <span class="tc-tags">Dynamo · Python · Revit API</span>
+      </span>
+      <span class="tc-toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="tc-body">
+      <div class="tc-hero">
+        <div>
+          <p class="tc-eyebrow">Workflow</p>
+          <h3 class="tc-h">Excel-driven sheet and view setup in Revit</h3>
+          <p class="tc-p">Automates Excel-driven sheet creation, view placement and drawing updates, encapsulating complex logic in a Python node for conflict detection, duplicate prevention, error handling and execution reports, making the workflow more reliable and easier to maintain than a complex node-based graph.</p>
+          <dl class="stack" aria-label="Tech stack">
+            <div><dt>Runs as</dt><dd>A Dynamo graph (.dyn); the logic is in one Python node</dd></div>
+            <div><dt>Revit</dt><dd>Revit 2023+ · Revit API</dd></div>
+            <div><dt>Dynamo</dt><dd>Dynamo for Revit · CPython3 Python node</dd></div>
+            <div><dt>Excel</dt><dd>Data.ImportExcel · Data.ExportToExcel</dd></div>
+            <div><dt>Language</dt><dd>Python 3</dd></div>
+            <div><dt>Testing</dt><dd>unittest</dd></div>
+            <div><dt>Scripts</dt><dd>Python: xlsx files, .dyn builder, graph drawing</dd></div>
+          </dl>
+        </div>
+        <div class="tc-outcomes">
+          <p class="tc-oh">Key outcomes</p>
+          <ul class="outcomes2">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5"/></svg><span>Sheets and view placement from one list</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg><span>No duplicates; views on other sheets stay put</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>A dry run before any change</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4"/></svg><span>Run again: only what changed moves</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11 M12 20V5 M19 20v-7 M3 20h18"/></svg><span>Every row reported, for QA/QC</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="arch" aria-labelledby="t-arch">
+        <h3 class="tc-h2" id="t-arch">How it works</h3>
+        <p class="subtitle">One run, from sheet list to placed views</p>
+        <div class="arch-scroll">
+            <svg id="arch-svg" viewBox="0 20 1040 400" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">SheetSync, one run</title>
+            <desc id="arch-desc">A designer's sheet list in Excel is read by Dynamo into the SheetSync Python node. SheetSync reads the model once and checks every row into a plan; with Apply off it stops there and reports the plan. With Apply on, the Revit API creates or renames sheets and places or moves viewports, each change in its own sub-transaction. Every row gets a line in the report, back in Excel, and the designer can edit the list and run again.</desc>
+            <defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+            <g>
+            <path class="wire" d="M188 202 H228" marker-end="url(#arch-arrow)"/>
+            <path class="wire" d="M396 202 H436" marker-end="url(#arch-arrow)"/>
+            <path class="wire" d="M604 202 H644" marker-end="url(#arch-arrow)"/>
+            <path class="wire" d="M812 202 H852" marker-end="url(#arch-arrow)"/>
+            <path class="wire" d="M520 300 V254" marker-end="url(#arch-arrow)"/>
+            <path class="wire" d="M728 254 V300" marker-end="url(#arch-arrow)"/>
+            <path class="wire back" d="M936 150 V70 H104 V150" marker-end="url(#arch-arrow)"/>
+            </g>
+            <rect class="pill" x="370" y="58" width="300" height="24" rx="12"/>
+            <text class="note" x="520" y="74" text-anchor="middle">Edit the list and run again: only what changed moves</text>
+            <g>
+            <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0833;0.1667"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M188 202 H228" keyPoints="0;0;1;1" keyTimes="0;0.0833;0.1667;1"/></circle>
+            <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2667;0.3333"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M396 202 H436" keyPoints="0;0;1;1" keyTimes="0;0.2667;0.3333;1"/></circle>
+            <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3417;0.4000"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M520 300 V254" keyPoints="0;0;1;1" keyTimes="0;0.3417;0.4000;1"/></circle>
+            <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5167;0.5833"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M604 202 H644" keyPoints="0;0;1;1" keyTimes="0;0.5167;0.5833;1"/></circle>
+            <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6083;0.6583"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M728 254 V300" keyPoints="0;0;1;1" keyTimes="0;0.6083;0.6583;1"/></circle>
+            <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6917;0.7583"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M812 202 H852" keyPoints="0;0;1;1" keyTimes="0;0.6917;0.7583;1"/></circle>
+            <rect class="sheet" x="-7" y="-9" width="14" height="18" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7833;0.9167"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M936 150 V70 H104 V150" keyPoints="0;0;1;1" keyTimes="0;0.7833;0.9167;1"/></rect>
+            </g>
+            <g>
+            <rect class="box tg" x="20" y="150" width="168" height="104" rx="10"/>
+            <rect class="hl" x="20" y="150" width="168" height="104" rx="10" opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.0875;0.1000;0.9167;0.9292;1"/></rect>
+            <rect class="ib tgi" x="32" y="162" width="24" height="24" rx="6"/><path class="ig" d="M37 167h14v14h-14z M37 171.7h14 M37 176.3h14 M41.7 167v14 M46.3 167v14"/>
+            <text class="name" x="64" y="179">Excel</text>
+            <text class="txt" x="34" y="208">Sheet list: one row per</text>
+            <text class="txt" x="34" y="226">view, with its sheet</text>
+            <text class="txt" x="34" y="244">and X/Y</text>
+            </g>
+            <g>
+            <rect class="box tp" x="228" y="150" width="168" height="104" rx="10"/>
+            <rect class="hl" x="228" y="150" width="168" height="104" rx="10" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1667;0.1792;0.2708;0.2833;1"/></rect>
+            <rect class="ib tpi" x="240" y="162" width="24" height="24" rx="6"/><path class="ig" d="M247 179L252 170L257 179"/><circle class="ig" cx="247" cy="179" r="2.6"/><circle class="ig" cx="252" cy="170" r="2.6"/><circle class="ig" cx="257" cy="179" r="2.6"/>
+            <text class="name" x="272" y="179">Dynamo</text>
+            <text class="txt" x="242" y="208">Data.ImportExcel feeds</text>
+            <text class="txt" x="242" y="226">the SheetSync</text>
+            <text class="txt" x="242" y="244">Python node</text>
+            </g>
+            <g>
+            <rect class="box ta" x="436" y="150" width="168" height="104" rx="10"/>
+            <rect class="hl" x="436" y="150" width="168" height="104" rx="10" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3333;0.3458;0.4583;0.4708;1"/></rect>
+            <rect class="ib tai" x="448" y="162" width="24" height="24" rx="6"/><path class="ig" d="M457.7 170l-4 4 4 4 M462.3 170l4 4-4 4 M461.5 167l-3 14"/>
+            <text class="name" x="480" y="179">Python</text>
+            <text class="txt" x="450" y="208">Plans every row.</text>
+            <text class="txt" x="450" y="226">Apply off stops here:</text>
+            <text class="txt" x="450" y="244">a dry-run report</text>
+            </g>
+            <g>
+            <rect class="box tb" x="644" y="150" width="168" height="104" rx="10"/>
+            <rect class="hl" x="644" y="150" width="168" height="104" rx="10" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5833;0.5958;0.7000;0.7125;1"/></rect>
+            <rect class="ib tbi" x="656" y="162" width="24" height="24" rx="6"/><path class="ig" d="M661 181h14 M662 181v-12h12v12 M664.5 172h2 M668.5 172h2 M664.5 176h2 M668.5 176h2"/>
+            <text class="name" x="688" y="179">Revit API</text>
+            <text class="txt" x="658" y="208">Creates and renames</text>
+            <text class="txt" x="658" y="226">sheets, places and</text>
+            <text class="txt" x="658" y="244">moves viewports</text>
+            </g>
+            <g>
+            <rect class="box tg" x="852" y="150" width="168" height="104" rx="10"/>
+            <rect class="hl" x="852" y="150" width="168" height="104" rx="10" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7583;0.7708;0.8583;0.8708;1"/></rect>
+            <rect class="ib tgi" x="864" y="162" width="24" height="24" rx="6"/><path class="ig" d="M870 167h9l3 3v11h-12z M872.5 173l2.5 2.5 4.5-5"/>
+            <text class="name" x="896" y="179">Report</text>
+            <text class="txt" x="866" y="208">One line per row,</text>
+            <text class="txt" x="866" y="226">written back to</text>
+            <text class="txt" x="866" y="244">Excel</text>
+            </g>
+            <g>
+            <rect class="side tn" x="436" y="300" width="168" height="104" rx="10"/>
+            <rect class="hl" x="436" y="300" width="168" height="104" rx="10" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3250;0.3375;0.4167;0.4292;1"/></rect>
+            <rect class="ib tni" x="448" y="312" width="24" height="24" rx="6"/><path class="ig" d="M460 317l7 4-7 4-7-4z M453 324l7 4 7-4"/>
+            <text class="name" x="480" y="329">Model snapshot</text>
+            <text class="txt" x="450" y="358">Sheets, views,</text>
+            <text class="txt" x="450" y="376">viewports, title</text>
+            <text class="txt" x="450" y="394">blocks: read once</text>
+            </g>
+            <g>
+            <rect class="side tn" x="644" y="300" width="168" height="104" rx="10"/>
+            <rect class="hl" x="644" y="300" width="168" height="104" rx="10" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6250;0.6375;0.7167;0.7292;1"/></rect>
+            <rect class="ib tni" x="656" y="312" width="24" height="24" rx="6"/><path class="ig" d="M668 317l7 3.5v7l-7 3.5-7-3.5v-7z M661 320.5l7 3.5 7-3.5 M668 326v7"/>
+            <text class="name" x="688" y="329">Revit model</text>
+            <text class="txt" x="658" y="358">One sub-transaction</text>
+            <text class="txt" x="658" y="376">per change: a failed</text>
+            <text class="txt" x="658" y="394">step rolls back alone</text>
+            </g>
+            <g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.4667;0.4792;0.5333;0.5458;1"/><text class="note" x="624" y="136" text-anchor="middle">Apply on</text><circle class="badge" cx="624" cy="202" r="12"/><path class="tick" d="M618 202 l4 4 l8 -8"/></g>
+            </svg>
+        </div>
+        <div class="arch-foot">
+          <ol class="arch-steps" id="arch-steps">
+            <li><button type="button" data-at="0"><span class="n">1</span><span>Excel sheet list: one row per view, with sheet number, name and X/Y.</span></button></li>
+            <li><button type="button" data-at="2"><span class="n">2</span><span>Dynamo reads the rows and passes them to the Python node.</span></button></li>
+            <li><button type="button" data-at="4"><span class="n">3</span><span>Each row is checked against the model: missing views, duplicate names, views on another sheet.</span></button></li>
+            <li><button type="button" data-at="5.6"><span class="n">4</span><span>Apply off: a dry run that only reports the plan. Apply on: it goes ahead.</span></button></li>
+            <li><button type="button" data-at="7"><span class="n">5</span><span>Sheets are created or renamed and views placed or moved, each in its own sub-transaction.</span></button></li>
+            <li><button type="button" data-at="9.1"><span class="n">6</span><span>Each row is reported back in Excel. Run again: only what changed moves.</span></button></li>
+          </ol>
+          <button class="arch-play" type="button" id="arch-play" aria-pressed="false">Pause</button>
+        </div>
+      </section>
+
+      <section class="detail" aria-labelledby="t-detail">
+        <h3 class="tc-h2" id="t-detail">Workflow in detail</h3>
+        <div class="rv-grid">
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">1</span><span class="rtitle">Input: sheet list</span></p>
+            <p class="rdesc">One row per view: its sheet and position, in mm.</p>
+            <div class="rcard rscroll">
+              <svg class="rv rv-excel" viewBox="0 0 486 254" role="img" aria-label="An Excel workbook, sheets.xlsx, with the columns Sheet Number, Sheet Name, View Name, View Type, X and Y: A-101 Level 1 Plan with the Level 1 floor plan at 420, 297, and sheet A-301 Sections with sections CH 0+100, CH 0+250 and CH 0+400 at X 380 and Y 450, 300 and 150. The Y of CH 0+400 was changed from 120.">
+              <rect class="xw" x="4" y="4" width="478" height="246"/>
+              <rect class="xi" x="12" y="11" width="11" height="12"/>
+              <path class="xil" d="M12 15H23 M12 19H23 M17.5 11V23"/>
+              <text class="xt" x="30" y="21" text-anchor="start">sheets.xlsx</text>
+              <rect class="xh" x="8" y="34" width="24" height="18"/>
+              <rect class="xh" x="32" y="34" width="82" height="18"/>
+              <text class="xl" x="73" y="46.5" text-anchor="middle">A</text>
+              <rect class="xh" x="114" y="34" width="80" height="18"/>
+              <text class="xl" x="154" y="46.5" text-anchor="middle">B</text>
+              <rect class="xh" x="194" y="34" width="66" height="18"/>
+              <text class="xl" x="227" y="46.5" text-anchor="middle">C</text>
+              <rect class="xh" x="260" y="34" width="66" height="18"/>
+              <text class="xl" x="293" y="46.5" text-anchor="middle">D</text>
+              <rect class="xh" x="326" y="34" width="38" height="18"/>
+              <text class="xl" x="345" y="46.5" text-anchor="middle">E</text>
+              <rect class="xh" x="364" y="34" width="38" height="18"/>
+              <text class="xl" x="383" y="46.5" text-anchor="middle">F</text>
+              <rect class="xh" x="402" y="34" width="76" height="18"/>
+              <text class="xl" x="440" y="46.5" text-anchor="middle">G</text>
+              <rect class="xh" x="8" y="52" width="24" height="20"/>
+              <text class="xl" x="20" y="65.5" text-anchor="middle">1</text>
+              <rect class="xc" x="32" y="52" width="82" height="20"/>
+              <text class="xb" x="37" y="65.5" text-anchor="start">Sheet Number</text>
+              <rect class="xc" x="114" y="52" width="80" height="20"/>
+              <text class="xb" x="119" y="65.5" text-anchor="start">Sheet Name</text>
+              <rect class="xc" x="194" y="52" width="66" height="20"/>
+              <text class="xb" x="199" y="65.5" text-anchor="start">View Name</text>
+              <rect class="xc" x="260" y="52" width="66" height="20"/>
+              <text class="xb" x="265" y="65.5" text-anchor="start">View Type</text>
+              <rect class="xc" x="326" y="52" width="38" height="20"/>
+              <text class="xb" x="331" y="65.5" text-anchor="start">X</text>
+              <rect class="xc" x="364" y="52" width="38" height="20"/>
+              <text class="xb" x="369" y="65.5" text-anchor="start">Y</text>
+              <rect class="xc" x="402" y="52" width="76" height="20"/>
+              <rect class="xh" x="8" y="72" width="24" height="20"/>
+              <text class="xl" x="20" y="85.5" text-anchor="middle">2</text>
+              <rect class="xc" x="32" y="72" width="82" height="20"/>
+              <text class="xv" x="37" y="85.5" text-anchor="start">A-101</text>
+              <rect class="xc" x="114" y="72" width="80" height="20"/>
+              <text class="xv" x="119" y="85.5" text-anchor="start">Level 1 Plan</text>
+              <rect class="xc" x="194" y="72" width="66" height="20"/>
+              <text class="xv" x="199" y="85.5" text-anchor="start">Level 1</text>
+              <rect class="xc" x="260" y="72" width="66" height="20"/>
+              <text class="xv" x="265" y="85.5" text-anchor="start">Floor Plan</text>
+              <rect class="xc" x="326" y="72" width="38" height="20"/>
+              <text class="xv" x="359" y="85.5" text-anchor="end">420</text>
+              <rect class="xc" x="364" y="72" width="38" height="20"/>
+              <text class="xv" x="397" y="85.5" text-anchor="end">297</text>
+              <rect class="xc" x="402" y="72" width="76" height="20"/>
+              <rect class="xh" x="8" y="92" width="24" height="20"/>
+              <text class="xl" x="20" y="105.5" text-anchor="middle">3</text>
+              <rect class="xc" x="32" y="92" width="82" height="20"/>
+              <text class="xv" x="37" y="105.5" text-anchor="start">A-301</text>
+              <rect class="xc" x="114" y="92" width="80" height="20"/>
+              <text class="xv" x="119" y="105.5" text-anchor="start">Sections</text>
+              <rect class="xc" x="194" y="92" width="66" height="20"/>
+              <text class="xv" x="199" y="105.5" text-anchor="start">CH 0+100</text>
+              <rect class="xc" x="260" y="92" width="66" height="20"/>
+              <text class="xv" x="265" y="105.5" text-anchor="start">Section</text>
+              <rect class="xc" x="326" y="92" width="38" height="20"/>
+              <text class="xv" x="359" y="105.5" text-anchor="end">380</text>
+              <rect class="xc" x="364" y="92" width="38" height="20"/>
+              <text class="xv" x="397" y="105.5" text-anchor="end">450</text>
+              <rect class="xc" x="402" y="92" width="76" height="20"/>
+              <rect class="xh" x="8" y="112" width="24" height="20"/>
+              <text class="xl" x="20" y="125.5" text-anchor="middle">4</text>
+              <rect class="xc" x="32" y="112" width="82" height="20"/>
+              <text class="xv" x="37" y="125.5" text-anchor="start">A-301</text>
+              <rect class="xc" x="114" y="112" width="80" height="20"/>
+              <text class="xv" x="119" y="125.5" text-anchor="start">Sections</text>
+              <rect class="xc" x="194" y="112" width="66" height="20"/>
+              <text class="xv" x="199" y="125.5" text-anchor="start">CH 0+250</text>
+              <rect class="xc" x="260" y="112" width="66" height="20"/>
+              <text class="xv" x="265" y="125.5" text-anchor="start">Section</text>
+              <rect class="xc" x="326" y="112" width="38" height="20"/>
+              <text class="xv" x="359" y="125.5" text-anchor="end">380</text>
+              <rect class="xc" x="364" y="112" width="38" height="20"/>
+              <text class="xv" x="397" y="125.5" text-anchor="end">300</text>
+              <rect class="xc" x="402" y="112" width="76" height="20"/>
+              <rect class="xh" x="8" y="132" width="24" height="20"/>
+              <text class="xl" x="20" y="145.5" text-anchor="middle">5</text>
+              <rect class="xc" x="32" y="132" width="82" height="20"/>
+              <text class="xv" x="37" y="145.5" text-anchor="start">A-301</text>
+              <rect class="xc" x="114" y="132" width="80" height="20"/>
+              <text class="xv" x="119" y="145.5" text-anchor="start">Sections</text>
+              <rect class="xc" x="194" y="132" width="66" height="20"/>
+              <text class="xv" x="199" y="145.5" text-anchor="start">CH 0+400</text>
+              <rect class="xc" x="260" y="132" width="66" height="20"/>
+              <text class="xv" x="265" y="145.5" text-anchor="start">Section</text>
+              <rect class="xc" x="326" y="132" width="38" height="20"/>
+              <text class="xv" x="359" y="145.5" text-anchor="end">380</text>
+              <rect class="xc xsel" x="364" y="132" width="38" height="20"/>
+              <text class="xv" x="397" y="145.5" text-anchor="end">150</text>
+              <rect class="xc" x="402" y="132" width="76" height="20"/>
+              <rect class="xh" x="8" y="152" width="24" height="20"/>
+              <text class="xl" x="20" y="165.5" text-anchor="middle">6</text>
+              <rect class="xc" x="32" y="152" width="82" height="20"/>
+              <rect class="xc" x="114" y="152" width="80" height="20"/>
+              <rect class="xc" x="194" y="152" width="66" height="20"/>
+              <rect class="xc" x="260" y="152" width="66" height="20"/>
+              <rect class="xc" x="326" y="152" width="38" height="20"/>
+              <rect class="xc" x="364" y="152" width="38" height="20"/>
+              <rect class="xc" x="402" y="152" width="76" height="20"/>
+              <rect class="xh" x="8" y="172" width="24" height="20"/>
+              <text class="xl" x="20" y="185.5" text-anchor="middle">7</text>
+              <rect class="xc" x="32" y="172" width="82" height="20"/>
+              <rect class="xc" x="114" y="172" width="80" height="20"/>
+              <rect class="xc" x="194" y="172" width="66" height="20"/>
+              <rect class="xc" x="260" y="172" width="66" height="20"/>
+              <rect class="xc" x="326" y="172" width="38" height="20"/>
+              <rect class="xc" x="364" y="172" width="38" height="20"/>
+              <rect class="xc" x="402" y="172" width="76" height="20"/>
+              <rect class="xh" x="8" y="192" width="24" height="20"/>
+              <text class="xl" x="20" y="205.5" text-anchor="middle">8</text>
+              <rect class="xc" x="32" y="192" width="82" height="20"/>
+              <rect class="xc" x="114" y="192" width="80" height="20"/>
+              <rect class="xc" x="194" y="192" width="66" height="20"/>
+              <rect class="xc" x="260" y="192" width="66" height="20"/>
+              <rect class="xc" x="326" y="192" width="38" height="20"/>
+              <rect class="xc" x="364" y="192" width="38" height="20"/>
+              <rect class="xc" x="402" y="192" width="76" height="20"/>
+              <path class="xline" d="M8 212H478"/>
+              <rect class="xtab xtab-on" x="32" y="212" width="58" height="20"/>
+              <text class="xtt" x="61" y="226" text-anchor="middle">Sheets</text>
+              <path class="xacc" d="M38 231H84"/>
+              <text class="xtm" x="102" y="226" text-anchor="start">SheetSync Report</text>
+              <text class="xnote" x="407" y="146" text-anchor="start">was 120</text>
+              </svg>
+            </div>
+            <p class="rhint">Swipe to see the whole table →</p>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">2</span><span class="rtitle">Process: Dynamo + Python</span></p>
+            <p class="rdesc">Drawn from SheetSync.dyn: every node and wire, as placed in the file.</p>
+            <div class="rcard rscroll">
+              <svg class="rv rv-dyn" viewBox="0 0 612 286" role="img" aria-label="The SheetSync Dynamo graph, drawn from dynamo/SheetSync.dyn: Sheet list goes through File From Path into Data.ImportExcel with the worksheet name and Show Excel; its data, Apply changes, Units and Title block go into the SheetSync Python node, whose output Data.ExportToExcel writes to the report file and worksheet.">
+              <defs><pattern id="rv-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path class="dgrid" d="M12 0H0V12"/></pattern></defs>
+              <rect class="dcanvas" x="0" y="0" width="612" height="286"/>
+              <rect x="0" y="0" width="612" height="286" fill="url(#rv-grid)"/>
+              <path class="dw" d="M118 28C132 28 114 28 128 28"/>
+              <path class="dw" d="M240 28C254 28 236 52 250 52"/>
+              <path class="dw" d="M118 74C184 74 184 66 250 66"/>
+              <path class="dw" d="M118 120C184 120 184 94 250 94"/>
+              <path class="dw" d="M362 52C376 52 358 126 372 126"/>
+              <path class="dw" d="M118 176C245 176 245 140 372 140"/>
+              <path class="dw" d="M118 222C245 222 245 154 372 154"/>
+              <path class="dw" d="M118 268C245 268 245 168 372 168"/>
+              <path class="dw" d="M484 28C498 28 480 76 494 76"/>
+              <path class="dw" d="M484 74C498 74 480 90 494 90"/>
+              <path class="dw" d="M484 220C498 220 480 104 494 104"/>
+              <path class="dw" d="M484 220C498 220 480 118 494 118"/>
+              <path class="dw" d="M484 126C498 126 480 132 494 132"/>
+              <path class="dw" d="M484 266C498 266 480 146 494 146"/>
+              <rect class="db" x="6" y="6" width="112" height="33"/>
+              <rect class="dh" x="6" y="6" width="112" height="15"/>
+              <text class="dn" x="12" y="16.8" text-anchor="start">Sheet list</text>
+              <circle class="dp" cx="118" cy="28" r="2.4"/>
+              <text class="dv" x="12" y="31.2" text-anchor="start">sheets.xlsx</text>
+              <rect class="db" x="128" y="6" width="112" height="33"/>
+              <rect class="dh" x="128" y="6" width="112" height="15"/>
+              <text class="dn" x="134" y="16.8" text-anchor="start">File From Path</text>
+              <circle class="dp" cx="128" cy="28" r="2.4"/>
+              <text class="dt" x="134" y="31.2" text-anchor="start">path</text>
+              <circle class="dp" cx="240" cy="28" r="2.4"/>
+              <text class="dt" x="234" y="31.2" text-anchor="end">file</text>
+              <rect class="db" x="6" y="52" width="112" height="33"/>
+              <rect class="dh" x="6" y="52" width="112" height="15"/>
+              <text class="dn" x="12" y="62.8" text-anchor="start">Worksheet</text>
+              <circle class="dp" cx="118" cy="74" r="2.4"/>
+              <text class="dv" x="12" y="77.2" text-anchor="start">"Sheets"</text>
+              <rect class="db" x="6" y="98" width="112" height="33"/>
+              <rect class="dh" x="6" y="98" width="112" height="15"/>
+              <text class="dn" x="12" y="108.8" text-anchor="start">Show Excel</text>
+              <circle class="dp" cx="118" cy="120" r="2.4"/>
+              <text class="dv" x="12" y="123.2" text-anchor="start">False</text>
+              <rect class="db" x="250" y="30" width="112" height="75"/>
+              <rect class="dh" x="250" y="30" width="112" height="15"/>
+              <text class="dn" x="256" y="40.8" text-anchor="start">Data.ImportExcel</text>
+              <circle class="dp" cx="250" cy="52" r="2.4"/>
+              <text class="dt" x="256" y="55.2" text-anchor="start">file</text>
+              <circle class="dp" cx="250" cy="66" r="2.4"/>
+              <text class="dt" x="256" y="69.2" text-anchor="start">sheetName</text>
+              <circle class="dpd" cx="250" cy="80" r="2.4"/>
+              <text class="dt2" x="256" y="83.2" text-anchor="start">readAsStrings</text>
+              <circle class="dp" cx="250" cy="94" r="2.4"/>
+              <text class="dt" x="256" y="97.2" text-anchor="start">showExcel</text>
+              <circle class="dp" cx="362" cy="52" r="2.4"/>
+              <text class="dt" x="356" y="55.2" text-anchor="end">data</text>
+              <rect class="db" x="6" y="154" width="112" height="33"/>
+              <rect class="dh" x="6" y="154" width="112" height="15"/>
+              <text class="dn" x="12" y="164.8" text-anchor="start">Apply changes</text>
+              <circle class="dp" cx="118" cy="176" r="2.4"/>
+              <text class="dv" x="12" y="179.2" text-anchor="start">False</text>
+              <rect class="db" x="6" y="200" width="112" height="33"/>
+              <rect class="dh" x="6" y="200" width="112" height="15"/>
+              <text class="dn" x="12" y="210.8" text-anchor="start">Units</text>
+              <circle class="dp" cx="118" cy="222" r="2.4"/>
+              <text class="dv" x="12" y="225.2" text-anchor="start">"mm"</text>
+              <rect class="db" x="6" y="246" width="112" height="33"/>
+              <rect class="dh" x="6" y="246" width="112" height="15"/>
+              <text class="dn" x="12" y="256.8" text-anchor="start">Title block</text>
+              <circle class="dp" cx="118" cy="268" r="2.4"/>
+              <text class="dv" x="12" y="271.2" text-anchor="start">""</text>
+              <rect class="db db-hot" x="372" y="104" width="112" height="75"/>
+              <rect class="dh dh-hot" x="372" y="104" width="112" height="15"/>
+              <text class="dn" x="378" y="114.8" text-anchor="start">SheetSync</text>
+              <circle class="dp" cx="372" cy="126" r="2.4"/>
+              <text class="dt" x="378" y="129.2" text-anchor="start">IN[0]</text>
+              <circle class="dp" cx="372" cy="140" r="2.4"/>
+              <text class="dt" x="378" y="143.2" text-anchor="start">IN[1]</text>
+              <circle class="dp" cx="372" cy="154" r="2.4"/>
+              <text class="dt" x="378" y="157.2" text-anchor="start">IN[2]</text>
+              <circle class="dp" cx="372" cy="168" r="2.4"/>
+              <text class="dt" x="378" y="171.2" text-anchor="start">IN[3]</text>
+              <circle class="dp" cx="484" cy="126" r="2.4"/>
+              <text class="dt" x="478" y="129.2" text-anchor="end">OUT</text>
+              <rect class="db" x="372" y="6" width="112" height="33"/>
+              <rect class="dh" x="372" y="6" width="112" height="15"/>
+              <text class="dn" x="378" y="16.8" text-anchor="start">Report file</text>
+              <circle class="dp" cx="484" cy="28" r="2.4"/>
+              <text class="dv" x="378" y="31.2" text-anchor="start">report.xlsx</text>
+              <rect class="db" x="372" y="52" width="112" height="33"/>
+              <rect class="dh" x="372" y="52" width="112" height="15"/>
+              <text class="dn" x="378" y="62.8" text-anchor="start">Report worksheet</text>
+              <circle class="dp" cx="484" cy="74" r="2.4"/>
+              <text class="dv" x="378" y="77.2" text-anchor="start">"SheetSync Report"</text>
+              <rect class="db" x="372" y="198" width="112" height="33"/>
+              <rect class="dh" x="372" y="198" width="112" height="15"/>
+              <text class="dn" x="378" y="208.8" text-anchor="start">Start cell</text>
+              <circle class="dp" cx="484" cy="220" r="2.4"/>
+              <text class="dv" x="378" y="223.2" text-anchor="start">0</text>
+              <rect class="db" x="372" y="244" width="112" height="33"/>
+              <rect class="dh" x="372" y="244" width="112" height="15"/>
+              <text class="dn" x="378" y="254.8" text-anchor="start">Overwrite report</text>
+              <circle class="dp" cx="484" cy="266" r="2.4"/>
+              <text class="dv" x="378" y="269.2" text-anchor="start">True</text>
+              <rect class="db" x="494" y="54" width="112" height="117"/>
+              <rect class="dh" x="494" y="54" width="112" height="15"/>
+              <text class="dn" x="500" y="64.8" text-anchor="start">Data.ExportToExcel</text>
+              <circle class="dp" cx="494" cy="76" r="2.4"/>
+              <text class="dt" x="500" y="79.2" text-anchor="start">filePath</text>
+              <circle class="dp" cx="494" cy="90" r="2.4"/>
+              <text class="dt" x="500" y="93.2" text-anchor="start">sheetName</text>
+              <circle class="dp" cx="494" cy="104" r="2.4"/>
+              <text class="dt" x="500" y="107.2" text-anchor="start">startRow</text>
+              <circle class="dp" cx="494" cy="118" r="2.4"/>
+              <text class="dt" x="500" y="121.2" text-anchor="start">startColumn</text>
+              <circle class="dp" cx="494" cy="132" r="2.4"/>
+              <text class="dt" x="500" y="135.2" text-anchor="start">data</text>
+              <circle class="dp" cx="494" cy="146" r="2.4"/>
+              <text class="dt" x="500" y="149.2" text-anchor="start">overWrite</text>
+              <circle class="dpd" cx="494" cy="160" r="2.4"/>
+              <text class="dt2" x="500" y="163.2" text-anchor="start">writeAsString</text>
+              <circle class="dp" cx="606" cy="76" r="2.4"/>
+              <text class="dt" x="600" y="79.2" text-anchor="end">data</text>
+              </svg>
+            </div>
+            <p class="rhint">Swipe to see the whole graph →</p>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">3</span><span class="rtitle">Core logic: each row</span></p>
+            <p class="rdesc">With Apply off, every row stops at planned; the model is untouched.</p>
+            <div class="rcard">
+              <svg class="rv rv-logic" viewBox="0 0 416 510" role="img" aria-label="For each row: check the cells; create the sheet or rename it; if the row has a view, find it by name and view type, then place it, move it or leave it, or skip it when it is on another sheet and is not a legend; record the result. A problem or a missing view goes straight to the result as an error. In a dry run the result is planned.">
+              <defs><marker id="rv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="lh" d="M0 0L10 5L0 10z"/></marker><marker id="rv-ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="lhe" d="M0 0L10 5L0 10z"/></marker></defs>
+              <rect class="lb" x="131" y="8" width="150" height="26" rx="6"/>
+              <text class="ltx" x="206" y="25" text-anchor="middle">Read a row</text>
+              <path class="la" d="M206 34V46" marker-end="url(#rv-a)"/>
+              <rect class="lb" x="88" y="48" width="236" height="40" rx="6"/>
+              <text class="ltx" x="206" y="65" text-anchor="middle">Check the cells:</text>
+              <text class="ltx" x="206" y="79" text-anchor="middle">sheet number and name, X and Y</text>
+              <path class="la" d="M206 88V100" marker-end="url(#rv-a)"/>
+              <path class="ld" d="M206 101L284 122L206 143L128 122Z"/>
+              <text class="ltx ltb" x="206" y="126" text-anchor="middle">Sheet exists?</text>
+              <path class="la" d="M128 122H84V146" marker-end="url(#rv-a)"/>
+              <text class="llb" x="116" y="116" text-anchor="middle">no</text>
+              <path class="la" d="M284 122H328V146" marker-end="url(#rv-a)"/>
+              <text class="llb" x="296" y="116" text-anchor="middle">yes</text>
+              <rect class="lb" x="14" y="148" width="140" height="40" rx="6"/>
+              <text class="ltx" x="84" y="165" text-anchor="middle">Create the sheet</text>
+              <text class="ltx" x="84" y="179" text-anchor="middle">with its title block</text>
+              <rect class="lb" x="258" y="148" width="140" height="40" rx="6"/>
+              <text class="ltx" x="328" y="165" text-anchor="middle">Rename it if the</text>
+              <text class="ltx" x="328" y="179" text-anchor="middle">name differs</text>
+              <path class="la" d="M84 188V202H206"/>
+              <path class="la" d="M328 188V202H206"/>
+              <path class="la" d="M206 202V212" marker-end="url(#rv-a)"/>
+              <path class="ld" d="M206 213L284 234L206 255L128 234Z"/>
+              <text class="ltx ltb" x="206" y="238" text-anchor="middle">Row has a view?</text>
+              <text class="llb" x="138" y="228" text-anchor="middle">no</text>
+              <path class="la" d="M128 234H20V470"/>
+              <path class="la" d="M20 470H86" marker-end="url(#rv-a)"/>
+              <path class="la" d="M206 255V268" marker-end="url(#rv-a)"/>
+              <text class="llb" x="214" y="264" text-anchor="start">yes</text>
+              <rect class="lb" x="88" y="270" width="236" height="40" rx="6"/>
+              <text class="ltx" x="206" y="287" text-anchor="middle">Find the view by name</text>
+              <text class="ltx" x="206" y="301" text-anchor="middle">and view type</text>
+              <path class="la" d="M206 310V322" marker-end="url(#rv-a)"/>
+              <path class="ld" d="M206 323L292 344L206 365L120 344Z"/>
+              <text class="ltx ltb" x="206" y="348" text-anchor="middle">Where is it now?</text>
+              <path class="la" d="M120 344H84V384" marker-end="url(#rv-a)"/>
+              <path class="la" d="M206 365V384" marker-end="url(#rv-a)"/>
+              <path class="la" d="M292 344H328V384" marker-end="url(#rv-a)"/>
+              <text class="llb" x="100" y="338" text-anchor="middle">nowhere</text>
+              <text class="llb" x="214" y="378" text-anchor="start">this sheet</text>
+              <text class="llb" x="314" y="338" text-anchor="middle">another</text>
+              <rect class="lb lb-act" x="28" y="386" width="112" height="40" rx="6"/>
+              <text class="ltx" x="84" y="410" text-anchor="middle">Place at X/Y</text>
+              <rect class="lb lb-act" x="148" y="386" width="116" height="40" rx="6"/>
+              <text class="ltx" x="206" y="403" text-anchor="middle">Move to X/Y,</text>
+              <text class="ltx" x="206" y="417" text-anchor="middle">or leave it</text>
+              <rect class="lb" x="272" y="386" width="112" height="40" rx="6"/>
+              <text class="ltx" x="328" y="403" text-anchor="middle">Skip, unless</text>
+              <text class="ltx" x="328" y="417" text-anchor="middle">it is a legend</text>
+              <path class="la" d="M84 426V440H206"/>
+              <path class="la" d="M328 426V440H206"/>
+              <path class="la" d="M206 426V456" marker-end="url(#rv-a)"/>
+              <rect class="lb" x="86" y="458" width="240" height="26" rx="6"/>
+              <text class="ltx" x="206" y="475" text-anchor="middle">Record the result</text>
+              <text class="lsub" x="206" y="500" text-anchor="middle">planned (dry run) · done · unchanged · skipped · error</text>
+              <path class="la la-err" d="M324 68H406"/>
+              <path class="la la-err" d="M324 290H406"/>
+              <path class="la la-err" d="M406 68V471"/>
+              <path class="la la-err" d="M406 471H327" marker-end="url(#rv-ae)"/>
+              <text class="lerr" x="402" y="62" text-anchor="end">problem</text>
+              <text class="lerr" x="402" y="284" text-anchor="end">not found</text>
+              </svg>
+            </div>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rtitle">Result: sheet A-301</span></p>
+            <p class="rdesc">Views sit at the X/Y in the list. CH 0+400&#8217;s Y changed from 120 to 150, so it moved up.</p>
+            <div class="rcard">
+              <svg class="rv rv-sheet" viewBox="0 0 600 428" role="img" aria-label="Sheet A-301 Sections after the run: a title block with the project, sheet name and number, and three sections, CH 0+100, CH 0+250 and CH 0+400, stacked at the X and Y in the list. CH 0+400 has moved up from its previous position because its Y changed from 120 to 150.">
+              <defs><marker id="rv-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="lhe" d="M0 0L10 5L0 10z"/></marker></defs>
+              <rect class="sp" x="8" y="8" width="584" height="412"/>
+              <rect class="sbo" x="16" y="16" width="568" height="396"/>
+              <path class="sbo" d="M488 16V412"/>
+              <text class="tbl" x="496" y="32" text-anchor="start">PROJECT</text>
+              <text class="tbv" x="496" y="46" text-anchor="start">Project A</text>
+              <path class="tbline" d="M496 64H576"/>
+              <path class="tbline" d="M496 82H576"/>
+              <path class="tbline" d="M496 100H576"/>
+              <path class="tbline" d="M496 118H576"/>
+              <path class="tbline" d="M496 136H576"/>
+              <text class="tbl" x="496" y="168" text-anchor="start">Drawn</text>
+              <text class="tbl" x="496" y="182" text-anchor="start">Checked</text>
+              <path class="sbo" d="M488 338H584"/>
+              <text class="tbl" x="496" y="354" text-anchor="start">SHEET NAME</text>
+              <text class="tbv" x="496" y="368" text-anchor="start">Sections</text>
+              <text class="tbl" x="496" y="386" text-anchor="start">SHEET NUMBER</text>
+              <text class="tbn" x="496" y="405" text-anchor="start">A-301</text>
+              <path class="sg" d="M112.2 120.8H431.6"/>
+              <path class="sh" d="M118.2 121.8l-4 5"/>
+              <path class="sh" d="M123.2 121.8l-4 5"/>
+              <path class="sh" d="M128.2 121.8l-4 5"/>
+              <path class="sh" d="M133.2 121.8l-4 5"/>
+              <path class="sh" d="M138.2 121.8l-4 5"/>
+              <path class="sh" d="M143.2 121.8l-4 5"/>
+              <path class="sh" d="M148.2 121.8l-4 5"/>
+              <path class="sh" d="M153.2 121.8l-4 5"/>
+              <path class="sh" d="M158.2 121.8l-4 5"/>
+              <path class="sh" d="M163.2 121.8l-4 5"/>
+              <path class="sh" d="M168.2 121.8l-4 5"/>
+              <path class="sh" d="M173.2 121.8l-4 5"/>
+              <path class="sh" d="M178.2 121.8l-4 5"/>
+              <path class="sh" d="M183.2 121.8l-4 5"/>
+              <path class="sh" d="M188.2 121.8l-4 5"/>
+              <path class="sh" d="M193.2 121.8l-4 5"/>
+              <path class="sh" d="M198.2 121.8l-4 5"/>
+              <path class="sh" d="M203.2 121.8l-4 5"/>
+              <path class="sh" d="M208.2 121.8l-4 5"/>
+              <path class="sh" d="M213.2 121.8l-4 5"/>
+              <path class="sh" d="M218.2 121.8l-4 5"/>
+              <path class="sh" d="M223.2 121.8l-4 5"/>
+              <path class="sh" d="M228.2 121.8l-4 5"/>
+              <path class="sh" d="M233.2 121.8l-4 5"/>
+              <path class="sh" d="M238.2 121.8l-4 5"/>
+              <path class="sh" d="M243.2 121.8l-4 5"/>
+              <path class="sh" d="M248.2 121.8l-4 5"/>
+              <path class="sh" d="M253.2 121.8l-4 5"/>
+              <path class="sh" d="M258.2 121.8l-4 5"/>
+              <path class="sh" d="M263.2 121.8l-4 5"/>
+              <path class="sh" d="M268.2 121.8l-4 5"/>
+              <path class="sh" d="M273.2 121.8l-4 5"/>
+              <path class="sh" d="M278.2 121.8l-4 5"/>
+              <path class="sh" d="M283.2 121.8l-4 5"/>
+              <path class="sh" d="M288.2 121.8l-4 5"/>
+              <path class="sh" d="M293.2 121.8l-4 5"/>
+              <path class="sh" d="M298.2 121.8l-4 5"/>
+              <path class="sh" d="M303.2 121.8l-4 5"/>
+              <path class="sh" d="M308.2 121.8l-4 5"/>
+              <path class="sh" d="M313.2 121.8l-4 5"/>
+              <path class="sh" d="M318.2 121.8l-4 5"/>
+              <path class="sh" d="M323.2 121.8l-4 5"/>
+              <path class="sh" d="M328.2 121.8l-4 5"/>
+              <path class="sh" d="M333.2 121.8l-4 5"/>
+              <path class="sh" d="M338.2 121.8l-4 5"/>
+              <path class="sh" d="M343.2 121.8l-4 5"/>
+              <path class="sh" d="M348.2 121.8l-4 5"/>
+              <path class="sh" d="M353.2 121.8l-4 5"/>
+              <path class="sh" d="M358.2 121.8l-4 5"/>
+              <path class="sh" d="M363.2 121.8l-4 5"/>
+              <path class="sh" d="M368.2 121.8l-4 5"/>
+              <path class="sh" d="M373.2 121.8l-4 5"/>
+              <path class="sh" d="M378.2 121.8l-4 5"/>
+              <path class="sh" d="M383.2 121.8l-4 5"/>
+              <path class="sh" d="M388.2 121.8l-4 5"/>
+              <path class="sh" d="M393.2 121.8l-4 5"/>
+              <path class="sh" d="M398.2 121.8l-4 5"/>
+              <path class="sh" d="M403.2 121.8l-4 5"/>
+              <path class="sh" d="M408.2 121.8l-4 5"/>
+              <path class="sh" d="M413.2 121.8l-4 5"/>
+              <path class="sh" d="M418.2 121.8l-4 5"/>
+              <path class="sh" d="M423.2 121.8l-4 5"/>
+              <path class="sh" d="M428.2 121.8l-4 5"/>
+              <path class="sb" d="M249.9 120.8L255.9 116.8H287.9 L293.9 120.8Z"/>
+              <path class="sg" d="M260.9 115.8h6 M276.9 115.8h6"/>
+              <rect class="sbd" x="118.2" y="76.8" width="44" height="44"/>
+              <path class="sw" d="M118.2 115.3h44M118.2 109.8h44M118.2 104.3h44M118.2 98.8h44M118.2 93.3h44M118.2 87.8h44M118.2 82.3h44M124.2 76.8V120.8M130.2 76.8V120.8M136.2 76.8V120.8M142.2 76.8V120.8M148.2 76.8V120.8M154.2 76.8V120.8"/>
+              <rect class="sbd" x="178.2" y="87.8" width="38" height="33"/>
+              <path class="sw" d="M178.2 115.3h38M178.2 109.8h38M178.2 104.3h38M178.2 98.8h38M178.2 93.3h38M184.2 87.8V120.8M190.2 87.8V120.8M196.2 87.8V120.8M202.2 87.8V120.8M208.2 87.8V120.8"/>
+              <rect class="sbd" x="305.9" y="76.8" width="26" height="44"/>
+              <path class="sw" d="M305.9 115.3h26M305.9 109.8h26M305.9 104.3h26M305.9 98.8h26M305.9 93.3h26M305.9 87.8h26M305.9 82.3h26M311.9 76.8V120.8M317.9 76.8V120.8M323.9 76.8V120.8"/>
+              <rect class="sbd" x="347.9" y="82.3" width="44" height="38.5"/>
+              <path class="sw" d="M347.9 115.3h44M347.9 109.8h44M347.9 104.3h44M347.9 98.8h44M347.9 93.3h44M347.9 87.8h44M353.9 82.3V120.8M359.9 82.3V120.8M365.9 82.3V120.8M371.9 82.3V120.8M377.9 82.3V120.8M383.9 82.3V120.8"/>
+              <path class="st" d="M422.1 120.8V113.8"/>
+              <circle class="sc" cx="422.1" cy="109.3" r="4.5"/>
+              <path class="st" d="M169.5 120.8V113.8"/>
+              <circle class="sc" cx="169.5" cy="110.3" r="3.5"/>
+              <path class="st" d="M339 120.8V113.8"/>
+              <circle class="sc" cx="339" cy="110.3" r="3.5"/>
+              <circle class="vtc" cx="119.2" cy="139.3" r="6"/>
+              <text class="vtn" x="119.2" y="142.3" text-anchor="middle">1</text>
+              <text class="vtt" x="130.2" y="142.8" text-anchor="start">CH 0+100</text>
+              <path class="vtl" d="M128.2 145.8H252.2"/>
+              <text class="vts" x="252.2" y="142.8" text-anchor="end">1:200</text>
+              <path class="sg" d="M112.2 224.8H431.6"/>
+              <path class="sh" d="M118.2 225.8l-4 5"/>
+              <path class="sh" d="M123.2 225.8l-4 5"/>
+              <path class="sh" d="M128.2 225.8l-4 5"/>
+              <path class="sh" d="M133.2 225.8l-4 5"/>
+              <path class="sh" d="M138.2 225.8l-4 5"/>
+              <path class="sh" d="M143.2 225.8l-4 5"/>
+              <path class="sh" d="M148.2 225.8l-4 5"/>
+              <path class="sh" d="M153.2 225.8l-4 5"/>
+              <path class="sh" d="M158.2 225.8l-4 5"/>
+              <path class="sh" d="M163.2 225.8l-4 5"/>
+              <path class="sh" d="M168.2 225.8l-4 5"/>
+              <path class="sh" d="M173.2 225.8l-4 5"/>
+              <path class="sh" d="M178.2 225.8l-4 5"/>
+              <path class="sh" d="M183.2 225.8l-4 5"/>
+              <path class="sh" d="M188.2 225.8l-4 5"/>
+              <path class="sh" d="M193.2 225.8l-4 5"/>
+              <path class="sh" d="M198.2 225.8l-4 5"/>
+              <path class="sh" d="M203.2 225.8l-4 5"/>
+              <path class="sh" d="M208.2 225.8l-4 5"/>
+              <path class="sh" d="M213.2 225.8l-4 5"/>
+              <path class="sh" d="M218.2 225.8l-4 5"/>
+              <path class="sh" d="M223.2 225.8l-4 5"/>
+              <path class="sh" d="M228.2 225.8l-4 5"/>
+              <path class="sh" d="M233.2 225.8l-4 5"/>
+              <path class="sh" d="M238.2 225.8l-4 5"/>
+              <path class="sh" d="M243.2 225.8l-4 5"/>
+              <path class="sh" d="M248.2 225.8l-4 5"/>
+              <path class="sh" d="M253.2 225.8l-4 5"/>
+              <path class="sh" d="M258.2 225.8l-4 5"/>
+              <path class="sh" d="M263.2 225.8l-4 5"/>
+              <path class="sh" d="M268.2 225.8l-4 5"/>
+              <path class="sh" d="M273.2 225.8l-4 5"/>
+              <path class="sh" d="M278.2 225.8l-4 5"/>
+              <path class="sh" d="M283.2 225.8l-4 5"/>
+              <path class="sh" d="M288.2 225.8l-4 5"/>
+              <path class="sh" d="M293.2 225.8l-4 5"/>
+              <path class="sh" d="M298.2 225.8l-4 5"/>
+              <path class="sh" d="M303.2 225.8l-4 5"/>
+              <path class="sh" d="M308.2 225.8l-4 5"/>
+              <path class="sh" d="M313.2 225.8l-4 5"/>
+              <path class="sh" d="M318.2 225.8l-4 5"/>
+              <path class="sh" d="M323.2 225.8l-4 5"/>
+              <path class="sh" d="M328.2 225.8l-4 5"/>
+              <path class="sh" d="M333.2 225.8l-4 5"/>
+              <path class="sh" d="M338.2 225.8l-4 5"/>
+              <path class="sh" d="M343.2 225.8l-4 5"/>
+              <path class="sh" d="M348.2 225.8l-4 5"/>
+              <path class="sh" d="M353.2 225.8l-4 5"/>
+              <path class="sh" d="M358.2 225.8l-4 5"/>
+              <path class="sh" d="M363.2 225.8l-4 5"/>
+              <path class="sh" d="M368.2 225.8l-4 5"/>
+              <path class="sh" d="M373.2 225.8l-4 5"/>
+              <path class="sh" d="M378.2 225.8l-4 5"/>
+              <path class="sh" d="M383.2 225.8l-4 5"/>
+              <path class="sh" d="M388.2 225.8l-4 5"/>
+              <path class="sh" d="M393.2 225.8l-4 5"/>
+              <path class="sh" d="M398.2 225.8l-4 5"/>
+              <path class="sh" d="M403.2 225.8l-4 5"/>
+              <path class="sh" d="M408.2 225.8l-4 5"/>
+              <path class="sh" d="M413.2 225.8l-4 5"/>
+              <path class="sh" d="M418.2 225.8l-4 5"/>
+              <path class="sh" d="M423.2 225.8l-4 5"/>
+              <path class="sh" d="M428.2 225.8l-4 5"/>
+              <path class="sb" d="M249.9 224.8L255.9 220.8H287.9 L293.9 224.8Z"/>
+              <path class="sg" d="M260.9 219.8h6 M276.9 219.8h6"/>
+              <rect class="sbd" x="118.2" y="202.8" width="38" height="22"/>
+              <path class="sw" d="M118.2 219.3h38M118.2 213.8h38M118.2 208.3h38M124.2 202.8V224.8M130.2 202.8V224.8M136.2 202.8V224.8M142.2 202.8V224.8M148.2 202.8V224.8"/>
+              <rect class="sbd" x="172.2" y="180.8" width="32" height="44"/>
+              <path class="sw" d="M172.2 219.3h32M172.2 213.8h32M172.2 208.3h32M172.2 202.8h32M172.2 197.3h32M172.2 191.8h32M172.2 186.3h32M178.2 180.8V224.8M184.2 180.8V224.8M190.2 180.8V224.8M196.2 180.8V224.8"/>
+              <rect class="sbd" x="305.9" y="197.3" width="32" height="27.5"/>
+              <path class="sw" d="M305.9 219.3h32M305.9 213.8h32M305.9 208.3h32M305.9 202.8h32M311.9 197.3V224.8M317.9 197.3V224.8M323.9 197.3V224.8M329.9 197.3V224.8"/>
+              <rect class="sbd" x="347.9" y="208.3" width="32" height="16.5"/>
+              <path class="sw" d="M347.9 219.3h32M347.9 213.8h32M353.9 208.3V224.8M359.9 208.3V224.8M365.9 208.3V224.8M371.9 208.3V224.8"/>
+              <rect class="sbd" x="389.9" y="191.8" width="26" height="33"/>
+              <path class="sw" d="M389.9 219.3h26M389.9 213.8h26M389.9 208.3h26M389.9 202.8h26M389.9 197.3h26M395.9 191.8V224.8M401.9 191.8V224.8M407.9 191.8V224.8"/>
+              <path class="st" d="M238.7 224.8V217.8"/>
+              <circle class="sc" cx="238.7" cy="214.3" r="3.5"/>
+              <path class="st" d="M163.3 224.8V217.8"/>
+              <circle class="sc" cx="163.3" cy="213.3" r="4.5"/>
+              <circle class="vtc" cx="119.2" cy="243.3" r="6"/>
+              <text class="vtn" x="119.2" y="246.3" text-anchor="middle">2</text>
+              <text class="vtt" x="130.2" y="246.8" text-anchor="start">CH 0+250</text>
+              <path class="vtl" d="M128.2 249.8H252.2"/>
+              <text class="vts" x="252.2" y="246.8" text-anchor="end">1:200</text>
+              <path class="sg" d="M112.2 328.9H431.6"/>
+              <path class="sh" d="M118.2 329.9l-4 5"/>
+              <path class="sh" d="M123.2 329.9l-4 5"/>
+              <path class="sh" d="M128.2 329.9l-4 5"/>
+              <path class="sh" d="M133.2 329.9l-4 5"/>
+              <path class="sh" d="M138.2 329.9l-4 5"/>
+              <path class="sh" d="M143.2 329.9l-4 5"/>
+              <path class="sh" d="M148.2 329.9l-4 5"/>
+              <path class="sh" d="M153.2 329.9l-4 5"/>
+              <path class="sh" d="M158.2 329.9l-4 5"/>
+              <path class="sh" d="M163.2 329.9l-4 5"/>
+              <path class="sh" d="M168.2 329.9l-4 5"/>
+              <path class="sh" d="M173.2 329.9l-4 5"/>
+              <path class="sh" d="M178.2 329.9l-4 5"/>
+              <path class="sh" d="M183.2 329.9l-4 5"/>
+              <path class="sh" d="M188.2 329.9l-4 5"/>
+              <path class="sh" d="M193.2 329.9l-4 5"/>
+              <path class="sh" d="M198.2 329.9l-4 5"/>
+              <path class="sh" d="M203.2 329.9l-4 5"/>
+              <path class="sh" d="M208.2 329.9l-4 5"/>
+              <path class="sh" d="M213.2 329.9l-4 5"/>
+              <path class="sh" d="M218.2 329.9l-4 5"/>
+              <path class="sh" d="M223.2 329.9l-4 5"/>
+              <path class="sh" d="M228.2 329.9l-4 5"/>
+              <path class="sh" d="M233.2 329.9l-4 5"/>
+              <path class="sh" d="M238.2 329.9l-4 5"/>
+              <path class="sh" d="M243.2 329.9l-4 5"/>
+              <path class="sh" d="M248.2 329.9l-4 5"/>
+              <path class="sh" d="M253.2 329.9l-4 5"/>
+              <path class="sh" d="M258.2 329.9l-4 5"/>
+              <path class="sh" d="M263.2 329.9l-4 5"/>
+              <path class="sh" d="M268.2 329.9l-4 5"/>
+              <path class="sh" d="M273.2 329.9l-4 5"/>
+              <path class="sh" d="M278.2 329.9l-4 5"/>
+              <path class="sh" d="M283.2 329.9l-4 5"/>
+              <path class="sh" d="M288.2 329.9l-4 5"/>
+              <path class="sh" d="M293.2 329.9l-4 5"/>
+              <path class="sh" d="M298.2 329.9l-4 5"/>
+              <path class="sh" d="M303.2 329.9l-4 5"/>
+              <path class="sh" d="M308.2 329.9l-4 5"/>
+              <path class="sh" d="M313.2 329.9l-4 5"/>
+              <path class="sh" d="M318.2 329.9l-4 5"/>
+              <path class="sh" d="M323.2 329.9l-4 5"/>
+              <path class="sh" d="M328.2 329.9l-4 5"/>
+              <path class="sh" d="M333.2 329.9l-4 5"/>
+              <path class="sh" d="M338.2 329.9l-4 5"/>
+              <path class="sh" d="M343.2 329.9l-4 5"/>
+              <path class="sh" d="M348.2 329.9l-4 5"/>
+              <path class="sh" d="M353.2 329.9l-4 5"/>
+              <path class="sh" d="M358.2 329.9l-4 5"/>
+              <path class="sh" d="M363.2 329.9l-4 5"/>
+              <path class="sh" d="M368.2 329.9l-4 5"/>
+              <path class="sh" d="M373.2 329.9l-4 5"/>
+              <path class="sh" d="M378.2 329.9l-4 5"/>
+              <path class="sh" d="M383.2 329.9l-4 5"/>
+              <path class="sh" d="M388.2 329.9l-4 5"/>
+              <path class="sh" d="M393.2 329.9l-4 5"/>
+              <path class="sh" d="M398.2 329.9l-4 5"/>
+              <path class="sh" d="M403.2 329.9l-4 5"/>
+              <path class="sh" d="M408.2 329.9l-4 5"/>
+              <path class="sh" d="M413.2 329.9l-4 5"/>
+              <path class="sh" d="M418.2 329.9l-4 5"/>
+              <path class="sh" d="M423.2 329.9l-4 5"/>
+              <path class="sh" d="M428.2 329.9l-4 5"/>
+              <path class="sb" d="M249.9 328.9L255.9 324.9H287.9 L293.9 328.9Z"/>
+              <path class="sg" d="M260.9 323.9h6 M276.9 323.9h6"/>
+              <rect class="sbd" x="118.2" y="295.9" width="26" height="33"/>
+              <path class="sw" d="M118.2 323.4h26M118.2 317.9h26M118.2 312.4h26M118.2 306.9h26M118.2 301.4h26M124.2 295.9V328.9M130.2 295.9V328.9M136.2 295.9V328.9"/>
+              <rect class="sbd" x="166.2" y="301.4" width="32" height="27.5"/>
+              <path class="sw" d="M166.2 323.4h32M166.2 317.9h32M166.2 312.4h32M166.2 306.9h32M172.2 301.4V328.9M178.2 301.4V328.9M184.2 301.4V328.9M190.2 301.4V328.9"/>
+              <rect class="sbd" x="305.9" y="295.9" width="38" height="33"/>
+              <path class="sw" d="M305.9 323.4h38M305.9 317.9h38M305.9 312.4h38M305.9 306.9h38M305.9 301.4h38M311.9 295.9V328.9M317.9 295.9V328.9M323.9 295.9V328.9M329.9 295.9V328.9M335.9 295.9V328.9"/>
+              <rect class="sbd" x="365.9" y="284.9" width="26" height="44"/>
+              <path class="sw" d="M365.9 323.4h26M365.9 317.9h26M365.9 312.4h26M365.9 306.9h26M365.9 301.4h26M365.9 295.9h26M365.9 290.4h26M371.9 284.9V328.9M377.9 284.9V328.9M383.9 284.9V328.9"/>
+              <path class="st" d="M352.7 328.9V321.9"/>
+              <circle class="sc" cx="352.7" cy="317.4" r="4.5"/>
+              <path class="st" d="M154 328.9V321.9"/>
+              <circle class="sc" cx="154" cy="317.4" r="4.5"/>
+              <path class="st" d="M217.3 328.9V321.9"/>
+              <circle class="sc" cx="217.3" cy="316.4" r="5.5"/>
+              <path class="st" d="M413.9 328.9V321.9"/>
+              <circle class="sc" cx="413.9" cy="318.4" r="3.5"/>
+              <circle class="vtc" cx="119.2" cy="347.4" r="6"/>
+              <text class="vtn" x="119.2" y="350.4" text-anchor="middle">3</text>
+              <text class="vtt" x="130.2" y="350.9" text-anchor="start">CH 0+400</text>
+              <path class="vtl" d="M128.2 353.9H252.2"/>
+              <text class="vts" x="252.2" y="350.9" text-anchor="end">1:200</text>
+              <rect class="ghost2" x="109.2" y="292.8" width="325.4" height="87.8"/>
+              <text class="gst" x="431.6" y="376.7" text-anchor="end">last run</text>
+              <path class="mv" d="M443.6 336.8V318" marker-end="url(#rv-am)"/>
+              <text class="mvt" x="449.6" y="330.4" text-anchor="start">moved</text>
+              </svg>
+            </div>
+          </figure>
+        </div>
+      </section>
+      <p class="tc-link"><span class="tc-link-k">GitHub</span><a href="https://github.com/xiaoxuansu/sheetsync" rel="noopener">github.com/xiaoxuansu/sheetsync</a></p>
+    </div>
+  </details>
+
+  <details class="tool-card" id="dimsync">
+    <summary>
+      <span class="tc-art" aria-hidden="true"><svg viewBox="0 0 96 64"><rect class="a-sheet" x="1" y="1" width="94" height="62"/><rect class="a-vp" x="24" y="22" width="48" height="28"/><path class="a-dim" d="M24 13H72 M24 10v6 M40 10v6 M56 10v6 M72 10v6 M14 22V50 M11 22h6 M11 36h6 M11 50h6"/></svg></span>
+      <span class="tc-main">
+        <h2 class="tc-name">DimSync<span class="tc-kind">pyRevit extension</span></h2>
+        <span class="tc-desc">Batch grid and facade dimensions across plan views. Rerun after a change: it updates its own and keeps manual ones.</span>
+        <span class="tc-tags">pyRevit · Python · Revit API</span>
+      </span>
+      <span class="tc-toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="tc-body">
+      <div class="tc-hero">
+        <div>
+          <p class="tc-eyebrow">Workflow</p>
+          <h3 class="tc-h">Grid and facade dimensions that follow the model</h3>
+          <p class="tc-p">Automates grid and facade dimensioning across multiple Revit views, going beyond basic Dynamo dimensioning with a customizable UI, element tracking, preview mode and safe updates that preserve manual annotations.</p>
+          <p class="tc-src">Based on <a href="https://github.com/ebilgebulut/pyrevit-auto-dim-tool" rel="noopener">pyRevit Auto Dim Tool</a> by Elif Bilge Bulut (MIT).</p>
+          <dl class="stack" aria-label="Tech stack">
+            <div><dt>Runs as</dt><dd>A button in the Revit ribbon; needs pyRevit</dd></div>
+            <div><dt>Revit</dt><dd>Revit API · Extensible Storage</dd></div>
+            <div><dt>pyRevit</dt><dd>pyRevit · WPF window (XAML) · output window</dd></div>
+            <div><dt>Language</dt><dd>IronPython 2.7 / Python 3</dd></div>
+            <div><dt>Testing</dt><dd>unittest</dd></div>
+          </dl>
+        </div>
+        <div class="tc-outcomes">
+          <p class="tc-oh">Key outcomes</p>
+          <ul class="outcomes2">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5"/></svg><span>Many plan views in one run</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4"/></svg><span>Reruns replace its own dimensions; yours stay</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg><span>Flipped walls handled; angled ones reported</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>A preview before any change</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11 M12 20V5 M19 20v-7 M3 20h18"/></svg><span>A report per view, linked to the views</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="detail" aria-labelledby="t-dz-detail">
+        <h3 class="tc-h2" id="t-dz-detail">Workflow in detail</h3>
+        <div class="rv-grid dz-grid">
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">1</span><span class="rtitle">Input: the DimSync window</span></p>
+            <p class="rdesc">Views, dimension types and order, grid sides, offsets. Drawn from ui.xaml.</p>
+            <div class="rcard rscroll">
+              <svg class="rv dz-ui" viewBox="0 0 560 412" role="img" aria-label="The DimSync window: plan views to tick on the left; on the right the dimension type, the five kinds of dimension with their order, Include facade segments, the sides for grid dimensions, the two offsets, and the Preview, Create / Update and Report buttons.">
+              <rect class="uw" x="4" y="4" width="552" height="404" rx="8"/>
+              <text class="ut" x="16" y="20" text-anchor="start">DimSync</text>
+              <path class="ul" d="M4 28H556"/>
+              <rect class="uc" x="14" y="38" width="532" height="40" rx="7"/>
+              <text class="uhb" x="26" y="56" text-anchor="start">DIMSYNC</text>
+              <text class="um" x="26" y="70" text-anchor="start">Grid and facade dimensions for selected plan views</text>
+              <text class="um" x="534" y="55" text-anchor="end">Running again replaces the dimensions</text>
+              <text class="um" x="534" y="67" text-anchor="end">DimSync made before; yours stay.</text>
+              <rect class="uc" x="14" y="88" width="262" height="270" rx="7"/>
+              <text class="uh" x="26" y="106" text-anchor="start">SELECT PLAN VIEWS TO APPLY</text>
+              <rect class="uin" x="26" y="114" width="238" height="210" rx="3"/>
+              <rect class="ucb" x="34" y="124" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M36 128.6l2 2 4-4.5"/>
+              <text class="ux" x="50" y="132" text-anchor="start">L1 - Architectural</text>
+              <rect class="ucb" x="34" y="144" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M36 148.6l2 2 4-4.5"/>
+              <text class="ux" x="50" y="152" text-anchor="start">L2 - Architectural</text>
+              <rect class="ucb" x="34" y="164" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M36 168.6l2 2 4-4.5"/>
+              <text class="ux" x="50" y="172" text-anchor="start">L3 - Architectural</text>
+              <rect class="ucb" x="34" y="184" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="50" y="192" text-anchor="start">L1 - Structural</text>
+              <rect class="ucb" x="34" y="204" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="50" y="212" text-anchor="start">Roof</text>
+              <rect class="ucb" x="34" y="224" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="50" y="232" text-anchor="start">Site Plan</text>
+              <text class="um" x="26" y="344" text-anchor="start">Select / deselect all</text>
+              <rect class="ucb" x="234" y="336" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="248" y="344" text-anchor="start">All</text>
+              <rect class="uc" x="284" y="88" width="262" height="270" rx="7"/>
+              <text class="uh" x="296" y="106" text-anchor="start">DIMENSION TYPE</text>
+              <rect class="uin" x="296" y="112" width="238" height="18" rx="3"/>
+              <text class="ux" x="302" y="124" text-anchor="start">Linear - 2.5mm Arial</text>
+              <path class="uck" d="M524 119l3 3 3-3"/>
+              <text class="uh" x="296" y="146" text-anchor="start">DIMENSIONS TO CREATE</text>
+              <rect class="ubox" x="296" y="152" width="238" height="98" rx="5"/>
+              <text class="um" x="488" y="164" text-anchor="middle">Order</text>
+              <text class="um" x="520" y="164" text-anchor="middle">Use</text>
+              <text class="ux" x="306" y="178" text-anchor="start">Facade dimension</text>
+              <rect class="uin" x="478" y="169" width="20" height="12" rx="2"/>
+              <text class="ux" x="488" y="178" text-anchor="middle">1</text>
+              <rect class="ucb" x="515" y="170" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M517 174.6l2 2 4-4.5"/>
+              <text class="ux" x="306" y="193" text-anchor="start">Facade segments</text>
+              <rect class="uin" x="478" y="184" width="20" height="12" rx="2"/>
+              <text class="ux" x="488" y="193" text-anchor="middle">2</text>
+              <rect class="ucb" x="515" y="185" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="306" y="208" text-anchor="start">Facade overall</text>
+              <rect class="uin" x="478" y="199" width="20" height="12" rx="2"/>
+              <text class="ux" x="488" y="208" text-anchor="middle">3</text>
+              <rect class="ucb" x="515" y="200" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M517 204.6l2 2 4-4.5"/>
+              <text class="ux" x="306" y="223" text-anchor="start">Grid segment dimension</text>
+              <rect class="uin" x="478" y="214" width="20" height="12" rx="2"/>
+              <text class="ux" x="488" y="223" text-anchor="middle">4</text>
+              <rect class="ucb" x="515" y="215" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M517 219.6l2 2 4-4.5"/>
+              <text class="ux" x="306" y="238" text-anchor="start">Grid overall dimension</text>
+              <rect class="uin" x="478" y="229" width="20" height="12" rx="2"/>
+              <text class="ux" x="488" y="238" text-anchor="middle">5</text>
+              <rect class="ucb" x="515" y="230" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M517 234.6l2 2 4-4.5"/>
+              <rect class="uhi" x="296" y="256" width="238" height="22" rx="5"/>
+              <text class="uhx" x="306" y="270" text-anchor="start">Include facade segments</text>
+              <rect class="ucb" x="515" y="262" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M517 266.6l2 2 4-4.5"/>
+              <text class="uh" x="296" y="294" text-anchor="start">GRID DIMENSIONS ON</text>
+              <rect class="ucb" x="296" y="300" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M298 304.6l2 2 4-4.5"/>
+              <text class="ux" x="310" y="308" text-anchor="start">Top</text>
+              <rect class="ucb" x="354" y="300" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="368" y="308" text-anchor="start">Bottom</text>
+              <rect class="ucb" x="412" y="300" width="9" height="9" rx="1.5"/>
+              <path class="uck" d="M414 304.6l2 2 4-4.5"/>
+              <text class="ux" x="426" y="308" text-anchor="start">Left</text>
+              <rect class="ucb" x="470" y="300" width="9" height="9" rx="1.5"/>
+              <text class="ux" x="484" y="308" text-anchor="start">Right</text>
+              <text class="ux" x="296" y="330" text-anchor="start">Offset from facade</text>
+              <rect class="uin" x="484" y="321" width="50" height="13" rx="2"/>
+              <text class="ux" x="529" y="331" text-anchor="end">1200</text>
+              <text class="ux" x="296" y="348" text-anchor="start">Offset between dimensions</text>
+              <rect class="uin" x="484" y="339" width="50" height="13" rx="2"/>
+              <text class="ux" x="529" y="349" text-anchor="end">1000</text>
+              <text class="um" x="16" y="386" text-anchor="start">Based on pyRevit Auto Dim Tool by Elif Bilge Bulut (MIT)</text>
+              <rect class="ubtn" x="300" y="372" width="66" height="24" rx="3"/>
+              <text class="ubx" x="333" y="388" text-anchor="middle">PREVIEW</text>
+              <rect class="ubp" x="372" y="372" width="98" height="24" rx="3"/>
+              <text class="ubw" x="421" y="388" text-anchor="middle">CREATE / UPDATE</text>
+              <rect class="ubtn" x="476" y="372" width="70" height="24" rx="3"/>
+              <text class="ubx" x="511" y="388" text-anchor="middle">REPORT</text>
+              </svg>
+            </div>
+            <p class="rhint">Swipe to see the whole window →</p>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">2</span><span class="rtitle">Core logic: each view</span></p>
+            <p class="rdesc">Drawn from script.py. Preview runs the same steps, then rolls back.</p>
+            <div class="rcard">
+              <svg class="rv dz-logic" viewBox="0 0 404 498" role="img" aria-label="For each selected view: delete DimSync's earlier dimensions of the kinds being run; skip and count walls not within 1 degree of the axes; take each wall's outward side face; keep facade walls within 1.8 m of the outermost face plus joined returns; collect ends, openings and recess returns; merge references under 1 mm apart; create and tag each dimension; add grid dimensions on the chosen sides; write a report row. An error rolls back that view only.">
+              <defs><marker id="dz-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="lh" d="M0 0L10 5L0 10z"/></marker><marker id="dz-ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="lhe" d="M0 0L10 5L0 10z"/></marker></defs>
+              <rect class="lb" x="60" y="8" width="240" height="40" rx="6"/>
+              <text class="ltx" x="180" y="25" text-anchor="middle">Delete DimSync's earlier dimensions</text>
+              <text class="ltx" x="180" y="39" text-anchor="middle">of the kinds being run</text>
+              <path class="la" d="M180 48V60" marker-end="url(#dz-a)"/>
+              <path class="ld" d="M180 61L278 82L180 103L82 82Z"/>
+              <text class="ltx ltb" x="180" y="86" text-anchor="middle">Wall within 1° of X/Y?</text>
+              <path class="la" d="M278 82H348V100" marker-end="url(#dz-a)"/>
+              <text class="llb" x="292" y="76" text-anchor="middle">no</text>
+              <rect class="lb" x="306" y="102" width="84" height="40" rx="6"/>
+              <text class="ltx" x="348" y="119" text-anchor="middle">Skip it,</text>
+              <text class="ltx" x="348" y="133" text-anchor="middle">count it</text>
+              <path class="la" d="M180 103V116" marker-end="url(#dz-a)"/>
+              <text class="llb" x="188" y="113" text-anchor="start">yes</text>
+              <rect class="lb" x="60" y="118" width="240" height="40" rx="6"/>
+              <text class="ltx" x="180" y="135" text-anchor="middle">Take the side face that points out:</text>
+              <text class="ltx" x="180" y="149" text-anchor="middle">flipped walls work</text>
+              <path class="la" d="M180 158V170" marker-end="url(#dz-a)"/>
+              <rect class="lb" x="60" y="172" width="240" height="40" rx="6"/>
+              <text class="ltx" x="180" y="189" text-anchor="middle">Facade walls: outer face within</text>
+              <text class="ltx" x="180" y="203" text-anchor="middle">1.8 m, plus joined returns</text>
+              <path class="la" d="M180 212V224" marker-end="url(#dz-a)"/>
+              <rect class="lb" x="60" y="226" width="240" height="54" rx="6"/>
+              <text class="ltx" x="180" y="243" text-anchor="middle">Each facade: ends, doors and windows</text>
+              <text class="ltx" x="180" y="257" text-anchor="middle">(left/right, else centre),</text>
+              <text class="ltx" x="180" y="271" text-anchor="middle">recess returns</text>
+              <path class="la" d="M180 280V292" marker-end="url(#dz-a)"/>
+              <rect class="lb" x="60" y="294" width="240" height="26" rx="6"/>
+              <text class="ltx" x="180" y="311" text-anchor="middle">Merge references under 1 mm apart</text>
+              <path class="la" d="M180 320V332" marker-end="url(#dz-a)"/>
+              <rect class="lb lb-act" x="60" y="334" width="240" height="40" rx="6"/>
+              <text class="ltx" x="180" y="351" text-anchor="middle">Create each dimension and tag it</text>
+              <text class="ltx" x="180" y="365" text-anchor="middle">with Extensible Storage</text>
+              <path class="la" d="M180 374V386" marker-end="url(#dz-a)"/>
+              <rect class="lb lb-act" x="60" y="388" width="240" height="40" rx="6"/>
+              <text class="ltx" x="180" y="405" text-anchor="middle">Grids within 1° of X/Y, on the</text>
+              <text class="ltx" x="180" y="419" text-anchor="middle">sides chosen</text>
+              <path class="la" d="M180 428V440" marker-end="url(#dz-a)"/>
+              <rect class="lb" x="60" y="442" width="240" height="26" rx="6"/>
+              <text class="ltx" x="180" y="459" text-anchor="middle">A row in the report</text>
+              <path class="la la-err" d="M300 28H398V455H301" marker-end="url(#dz-ae)"/>
+              <text class="lerr" x="392" y="22" text-anchor="end">error</text>
+              <text class="lsub" x="180" y="488" text-anchor="middle">an error rolls back this view only</text>
+              </svg>
+            </div>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rtitle">Result: a plan view</span></p>
+            <p class="rdesc">Grids dimensioned top and left, as ticked. Facade dimensions shown on the south side only.</p>
+            <div class="rcard rscroll">
+              <svg class="rv dz-plan" viewBox="0 0 560 380" role="img" aria-label="A plan view after DimSync: grids 1 to 4 and A to C; grid segment and overall dimensions on the top and left, the sides chosen; along the south facade a facade dimension through the window jambs and a facade overall dimension below it.">
+              <path class="pg" d="M150 56V330"/>
+              <circle class="pb" cx="150" cy="48" r="8"/>
+              <text class="pbt" x="150" y="51" text-anchor="middle">1</text>
+              <path class="pg" d="M262 56V330"/>
+              <circle class="pb" cx="262" cy="48" r="8"/>
+              <text class="pbt" x="262" y="51" text-anchor="middle">2</text>
+              <path class="pg" d="M374 56V330"/>
+              <circle class="pb" cx="374" cy="48" r="8"/>
+              <text class="pbt" x="374" y="51" text-anchor="middle">3</text>
+              <path class="pg" d="M486 56V330"/>
+              <circle class="pb" cx="486" cy="48" r="8"/>
+              <text class="pbt" x="486" y="51" text-anchor="middle">4</text>
+              <path class="pg" d="M76 300H516"/>
+              <circle class="pb" cx="68" cy="300" r="8"/>
+              <text class="pbt" x="68" y="303" text-anchor="middle">A</text>
+              <path class="pg" d="M76 204H516"/>
+              <circle class="pb" cx="68" cy="204" r="8"/>
+              <text class="pbt" x="68" y="207" text-anchor="middle">B</text>
+              <path class="pg" d="M76 108H516"/>
+              <circle class="pb" cx="68" cy="108" r="8"/>
+              <text class="pbt" x="68" y="111" text-anchor="middle">C</text>
+              <path class="pw" d="M146.8 303.2H489.2V104.8H146.8Z M153.2 296.8H482.8V111.2H153.2Z"/>
+              <rect class="po" x="198" y="296.8" width="38.4" height="6.4"/>
+              <rect class="po" x="302" y="296.8" width="32" height="6.4"/>
+              <rect class="po" x="406" y="296.8" width="38.4" height="6.4"/>
+              <rect class="po" x="306.8" y="104.8" width="16" height="6.4"/>
+              <path class="pd" d="M146.8 322.4L489.2 322.4"/>
+              <path class="pt" d="M144.8 324.4l4 -4"/>
+              <path class="pt" d="M196 324.4l4 -4"/>
+              <path class="pt" d="M234.4 324.4l4 -4"/>
+              <path class="pt" d="M300 324.4l4 -4"/>
+              <path class="pt" d="M332 324.4l4 -4"/>
+              <path class="pt" d="M404 324.4l4 -4"/>
+              <path class="pt" d="M442.4 324.4l4 -4"/>
+              <path class="pt" d="M487.2 324.4l4 -4"/>
+              <text class="pv" x="172.4" y="331.4" text-anchor="middle">3200</text>
+              <text class="pv" x="217.2" y="331.4" text-anchor="middle">2400</text>
+              <text class="pv" x="269.2" y="331.4" text-anchor="middle">4100</text>
+              <text class="pv" x="318" y="331.4" text-anchor="middle">2000</text>
+              <text class="pv" x="370" y="331.4" text-anchor="middle">4500</text>
+              <text class="pv" x="425.2" y="331.4" text-anchor="middle">2400</text>
+              <text class="pv" x="466.8" y="331.4" text-anchor="middle">2800</text>
+              <path class="pd" d="M146.8 338.4L489.2 338.4"/>
+              <path class="pt" d="M144.8 340.4l4 -4"/>
+              <path class="pt" d="M487.2 340.4l4 -4"/>
+              <text class="pv" x="318" y="347.4" text-anchor="middle">21400</text>
+              <path class="pd" d="M150 85.6L486 85.6"/>
+              <path class="pt" d="M148 87.6l4 -4"/>
+              <path class="pt" d="M260 87.6l4 -4"/>
+              <path class="pt" d="M372 87.6l4 -4"/>
+              <path class="pt" d="M484 87.6l4 -4"/>
+              <text class="pv" x="206" y="82.6" text-anchor="middle">7000</text>
+              <text class="pv" x="318" y="82.6" text-anchor="middle">7000</text>
+              <text class="pv" x="430" y="82.6" text-anchor="middle">7000</text>
+              <path class="pd" d="M150 69.6L486 69.6"/>
+              <path class="pt" d="M148 71.6l4 -4"/>
+              <path class="pt" d="M484 71.6l4 -4"/>
+              <text class="pv" x="318" y="66.6" text-anchor="middle">21000</text>
+              <path class="pd" d="M127.6 300L127.6 108"/>
+              <path class="pt" d="M125.6 302l4 -4"/>
+              <path class="pt" d="M125.6 206l4 -4"/>
+              <path class="pt" d="M125.6 110l4 -4"/>
+              <text class="pv" x="124.6" y="252" text-anchor="middle" transform="rotate(-90 124.6 252)">6000</text>
+              <text class="pv" x="124.6" y="156" text-anchor="middle" transform="rotate(-90 124.6 156)">6000</text>
+              <path class="pd" d="M111.6 300L111.6 108"/>
+              <path class="pt" d="M109.6 302l4 -4"/>
+              <path class="pt" d="M109.6 110l4 -4"/>
+              <text class="pv" x="108.6" y="204" text-anchor="middle" transform="rotate(-90 108.6 204)">12000</text>
+              </svg>
+            </div>
+            <p class="rhint">Swipe to see the whole plan →</p>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rtitle">Running it again</span></p>
+            <p class="rdesc">The next run replaces DimSync&#8217;s own dimensions; hand-drawn ones stay.</p>
+            <div class="rcard rscroll">
+              <svg class="rv dz-rerun" viewBox="0 0 560 190" role="img" aria-label="Running again after a window moves: on the first run DimSync dimensions the wall and its two windows; after the second window moves, the next run replaces those dimensions with updated ones, and a hand-drawn dimension stays as it was.">
+              <text class="rt" x="14" y="20" text-anchor="start">First run</text>
+              <rect class="rb" x="14" y="30" width="252" height="150" rx="6"/>
+              <rect class="pwf" x="40" y="136" width="200" height="8"/>
+              <rect class="po" x="76" y="136" width="24" height="8"/>
+              <rect class="po" x="164" y="136" width="24" height="8"/>
+              <path class="pd" d="M40 112L240 112"/>
+              <path class="pt" d="M38 114l4 -4"/>
+              <path class="pt" d="M74 114l4 -4"/>
+              <path class="pt" d="M98 114l4 -4"/>
+              <path class="pt" d="M162 114l4 -4"/>
+              <path class="pt" d="M186 114l4 -4"/>
+              <path class="pt" d="M238 114l4 -4"/>
+              <text class="pv" x="58" y="109" text-anchor="middle">1800</text>
+              <text class="pv" x="88" y="109" text-anchor="middle">1200</text>
+              <text class="pv" x="132" y="109" text-anchor="middle">3200</text>
+              <text class="pv" x="176" y="109" text-anchor="middle">1200</text>
+              <text class="pv" x="214" y="109" text-anchor="middle">2600</text>
+              <path class="pd" d="M40 84L240 84"/>
+              <path class="pt" d="M38 86l4 -4"/>
+              <path class="pt" d="M238 86l4 -4"/>
+              <text class="pv" x="140" y="81" text-anchor="middle">10000</text>
+              <path class="ph" d="M40 58H76 M40 55v6 M76 55v6"/>
+              <text class="phv" x="58" y="54" text-anchor="middle">1800</text>
+              <text class="rn" x="84" y="61" text-anchor="start">hand-drawn</text>
+              <text class="rn" x="28" y="168" text-anchor="start">DimSync tags each dimension it makes</text>
+              <text class="rt" x="294" y="20" text-anchor="start">Window moved, second run</text>
+              <rect class="rb" x="294" y="30" width="252" height="150" rx="6"/>
+              <rect class="pwf" x="320" y="136" width="200" height="8"/>
+              <rect class="po" x="356" y="136" width="24" height="8"/>
+              <rect class="po" x="456" y="136" width="24" height="8"/>
+              <path class="pd" d="M320 112L520 112"/>
+              <path class="pt" d="M318 114l4 -4"/>
+              <path class="pt" d="M354 114l4 -4"/>
+              <path class="pt" d="M378 114l4 -4"/>
+              <path class="pt" d="M454 114l4 -4"/>
+              <path class="pt" d="M478 114l4 -4"/>
+              <path class="pt" d="M518 114l4 -4"/>
+              <text class="pv" x="338" y="109" text-anchor="middle">1800</text>
+              <text class="pv" x="368" y="109" text-anchor="middle">1200</text>
+              <text class="pv" x="418" y="109" text-anchor="middle">3800</text>
+              <text class="pv" x="468" y="109" text-anchor="middle">1200</text>
+              <text class="pv" x="500" y="109" text-anchor="middle">2000</text>
+              <path class="pd" d="M320 84L520 84"/>
+              <path class="pt" d="M318 86l4 -4"/>
+              <path class="pt" d="M518 86l4 -4"/>
+              <text class="pv" x="420" y="81" text-anchor="middle">10000</text>
+              <path class="ph" d="M320 58H356 M320 55v6 M356 55v6"/>
+              <text class="phv" x="338" y="54" text-anchor="middle">1800</text>
+              <text class="rn" x="364" y="61" text-anchor="start">hand-drawn</text>
+              <rect class="rgood" x="462" y="44" width="72" height="18" rx="9"/>
+              <text class="rgoodt" x="498" y="57" text-anchor="middle">updated</text>
+              <text class="rn" x="308" y="168" text-anchor="start">Its own dimensions follow; yours stay</text>
+              </svg>
+            </div>
+            <p class="rhint">Swipe to see both →</p>
+          </figure>
+        </div>
+      </section>
+      <p class="tc-link"><span class="tc-link-k">GitHub</span><a href="https://github.com/xiaoxuansu/dimsync" rel="noopener">github.com/xiaoxuansu/dimsync</a></p>
+    </div>
+  </details>
+
+  <details class="tool-card" id="spandrelsync">
+    <summary>
+      <span class="tc-art" aria-hidden="true"><svg viewBox="0 0 96 64"><rect class="a-sheet" x="1" y="1" width="94" height="62"/><rect class="a-vp" x="22" y="8" width="52" height="50"/><rect class="a-band" x="22" y="18" width="52" height="7"/><rect class="a-band" x="22" y="40" width="52" height="7"/><path class="a-ghost" d="M14 22H82 M14 44H82"/></svg></span>
+      <span class="tc-main">
+        <h2 class="tc-name">SpandrelSync<span class="tc-kind">Grasshopper · Rhino.Inside.Revit</span></h2>
+        <span class="tc-desc">Keeps curtain wall spandrels aligned with the floor slabs, from design rules. Run it again when a level moves.</span>
+        <span class="tc-tags">Grasshopper · Rhino.Inside.Revit · Python</span>
+      </span>
+      <span class="tc-toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="tc-body">
+      <div class="tc-hero">
+        <div>
+          <p class="tc-eyebrow">Workflow</p>
+          <h3 class="tc-h">Spandrels that follow the slabs</h3>
+          <p class="tc-p">Reads slab elevations from Revit through Rhino.Inside.Revit, rebuilds the curtain wall's horizontal grid from predefined design rules, and sets each panel to spandrel or vision glass. When a level moves, only the affected grid lines change.</p>
+          <dl class="stack" aria-label="Tech stack">
+            <div><dt>Runs as</dt><dd>A Grasshopper button in Rhino.Inside.Revit that opens the SpandrelSync window</dd></div>
+            <div><dt>Revit</dt><dd>Revit API · CurtainGrid · curtain panel types</dd></div>
+            <div><dt>Rhino</dt><dd>Rhino 8 · Grasshopper · Rhino.Inside.Revit</dd></div>
+            <div><dt>UI</dt><dd>Eto window (ships with Rhino 8)</dd></div>
+            <div><dt>Language</dt><dd>Python 3</dd></div>
+            <div><dt>Testing</dt><dd>unittest</dd></div>
+          </dl>
+        </div>
+        <div class="tc-outcomes">
+          <p class="tc-oh">Key outcomes</p>
+          <ul class="outcomes2">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5"/></svg><span>Spandrels follow every slab</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg><span>Grid set by rules, not by hand</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4"/></svg><span>Slivers merged; tall glass gets a transom</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>One window: Preview, then Apply</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11 M12 20V5 M19 20v-7 M3 20h18"/></svg><span>Rerun moves only what changed</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="detail" aria-labelledby="t-sp-detail">
+        <h3 class="tc-h2" id="t-sp-detail">Workflow in detail</h3>
+        <div class="rv-grid sp-grid">
+          <figure class="rpanel sp-wide">
+            <p class="rhead"><span class="rnum">1</span><span class="rtitle">Input: the SpandrelSync window</span></p>
+            <p class="rdesc">Floors, rules and panel types on the left; the report on the right. Preview first, then Apply. Drawn from spandrel_ui.py.</p>
+            <div class="rcard rscroll">
+<svg class="rv sx-win" viewBox="0 0 960 430" role="img" aria-label="The SpandrelSync window: floors, the four rules in millimetres and the two panel types on the left; on the right, the report for each wall. Preview fills the report without changing the model; Apply makes the change.">
+<rect class="uw" x="4" y="4" width="952" height="422" rx="8"/>
+<text class="ut" x="16" y="20">SpandrelSync</text>
+<path class="ul" d="M4 28H956"/>
+<text class="uhb" x="20" y="60">SpandrelSync</text>
+<text class="um" x="20" y="80">Aligns spandrel panels with the floor slabs, from the rules below.</text>
+<text class="ux" x="20" y="120">Floors</text>
+<rect class="uin" x="250" y="104" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="120">All floors in the model</text>
+<path class="sx-glyph" d="M442 114 l4 4 l4 -4"/>
+<text class="ux" x="20" y="158">Spandrel below slab top (mm)</text>
+<rect class="uin" x="250" y="142" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="158">600</text>
+<path class="sx-glyph" d="M442 152 l4 -4 l4 4 M442 156 l4 4 l4 -4"/>
+<text class="ux" x="20" y="196">Spandrel above slab top (mm)</text>
+<rect class="uin" x="250" y="180" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="196">300</text>
+<path class="sx-glyph" d="M442 190 l4 -4 l4 4 M442 194 l4 4 l4 -4"/>
+<text class="ux" x="20" y="234">Tallest vision glass (mm)</text>
+<rect class="uin" x="250" y="218" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="234">3200</text>
+<path class="sx-glyph" d="M442 228 l4 -4 l4 4 M442 232 l4 4 l4 -4"/>
+<text class="ux" x="20" y="272">Smallest row (mm)</text>
+<rect class="uin" x="250" y="256" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="272">300</text>
+<path class="sx-glyph" d="M442 266 l4 -4 l4 4 M442 270 l4 4 l4 -4"/>
+<text class="ux" x="20" y="310">Spandrel panel type</text>
+<rect class="uin" x="250" y="294" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="310">System Panel: Solid</text>
+<path class="sx-glyph" d="M442 304 l4 4 l4 -4"/>
+<text class="ux" x="20" y="348">Vision panel type</text>
+<rect class="uin" x="250" y="332" width="210" height="24" rx="3"/>
+<text class="ux" x="258" y="348">System Panel: Glazed</text>
+<path class="sx-glyph" d="M442 342 l4 4 l4 -4"/>
+<rect class="ubox" x="484" y="44" width="456" height="330" rx="3"/>
+<text class="sx-rep" x="496" y="66" xml:space="preserve">Wall 418302: 14 rows, keep 11 lines, remove 2, add 2</text>
+<text class="sx-rep" x="496" y="84" xml:space="preserve">  glass from 300 to 3900 split into 2 rows</text>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0167;0.5000;0.5167;1"/><text class="sx-rep" x="496" y="102" xml:space="preserve">  dry run: nothing changed</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5000;0.5167;0.9833;1.0000;1"/><text class="sx-rep acc" x="496" y="102" xml:space="preserve">  done: 9 panels changed</text></g>
+<rect class="ubtn" x="650" y="388" width="90" height="26" rx="3"/>
+<text class="ubx" x="695" y="405" text-anchor="middle">Preview</text>
+<rect class="ubtn" x="750" y="388" width="90" height="26" rx="3"/>
+<text class="ubx" x="795" y="405" text-anchor="middle">Apply</text>
+<rect class="ubtn" x="850" y="388" width="90" height="26" rx="3"/>
+<text class="ubx" x="895" y="405" text-anchor="middle">Close</text>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0167;0.5000;0.5167;1"/><rect class="sx-press" x="650" y="388" width="90" height="26" rx="3"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5000;0.5167;0.9833;1.0000;1"/><rect class="sx-press" x="750" y="388" width="90" height="26" rx="3"/></g>
+</svg>
+            </div>
+            <p class="rhint">Swipe to see the whole window →</p>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">2</span><span class="rtitle">Rule: one slab</span></p>
+            <p class="rdesc">Spandrel from 600 mm below to 300 mm above each slab top. Taller glass gets a transom; rows under 300 mm are merged.</p>
+            <div class="rcard">
+<svg class="rv sx-sec" viewBox="0 0 480 420" role="img" aria-label="Typical section at a slab: the spandrel runs from 600 mm below the slab top to 300 mm above it; the glass above and below is at most 3200 mm tall.">
+<rect class="sx-slab" x="30" y="210" width="300" height="25"/>
+<path class="sx-ceil" d="M30 270H330"/>
+<text class="sx-lab" x="36" y="204">SLAB TOP</text>
+<text class="sx-mut" x="36" y="265">ceiling</text>
+<rect class="sx-glass" x="344" y="20" width="12" height="160"/>
+<rect class="sx-span" x="344" y="180" width="12" height="90"/>
+<rect class="sx-glass" x="344" y="270" width="12" height="130"/>
+<path class="sx-tr" d="M338 180H362 M338 270H362"/>
+<path class="sx-dim" d="M384 180V270 M379 180H389 M379 210H389 M379 270H389"/>
+<text class="sx-num" x="394" y="199">300</text>
+<text class="sx-num" x="394" y="244">600</text>
+<text class="sx-lab" x="334" y="172" text-anchor="end">SPANDREL</text>
+<text class="sx-mut" x="334" y="100" text-anchor="end">vision glass, up to 3200</text>
+<text class="sx-mut" x="334" y="350" text-anchor="end">vision glass, up to 3200</text>
+</svg>
+            </div>
+          </figure>
+          <figure class="rpanel">
+            <p class="rhead"><span class="rnum">3</span><span class="rtitle">Result: a level moves</span></p>
+            <p class="rdesc">Level 3 goes up 600 mm. Run again: two grid lines move and the panels follow. Rows come from the rule code.</p>
+            <div class="rcard">
+<svg class="rv sx-elev" viewBox="0 0 480 420" role="img" aria-label="Elevation of three storeys. Level 3 is raised 600 mm and its slab edge shows behind the glass. Running SpandrelSync again moves two grid lines so the spandrel covers the slab again.">
+<rect class="sx-slab-e" x="110" y="360.77" width="210" height="10.90"></rect>
+<rect class="sx-slab-e" x="110" y="223.46" width="210" height="10.90"><animate attributeName="y" dur="12s" repeatCount="indefinite" values="223.46;223.46;197.31;197.31;223.46" keyTimes="0;0.2500;0.3333;0.9667;1"/></rect>
+<rect class="sx-slab-e" x="110" y="86.15" width="210" height="10.90"></rect>
+<rect class="sx-glass-e" x="110" y="386.92" width="210" height="13.08"></rect>
+<rect class="sx-span-e" x="110" y="347.69" width="210" height="39.23"></rect>
+<rect class="sx-glass-e" x="110" y="249.62" width="210" height="98.08"><animate attributeName="y" dur="12s" repeatCount="indefinite" values="249.62;249.62;223.46;223.46;249.62" keyTimes="0;0.5833;0.6667;0.9667;1"/><animate attributeName="height" dur="12s" repeatCount="indefinite" values="98.08;98.08;124.23;124.23;98.08" keyTimes="0;0.5833;0.6667;0.9667;1"/></rect>
+<rect class="sx-span-e" x="110" y="210.38" width="210" height="39.23"><animate attributeName="y" dur="12s" repeatCount="indefinite" values="210.38;210.38;184.23;184.23;210.38" keyTimes="0;0.5833;0.6667;0.9667;1"/></rect>
+<rect class="sx-glass-e" x="110" y="112.31" width="210" height="98.08"><animate attributeName="height" dur="12s" repeatCount="indefinite" values="98.08;98.08;71.92;71.92;98.08" keyTimes="0;0.5833;0.6667;0.9667;1"/></rect>
+<rect class="sx-span-e" x="110" y="73.08" width="210" height="39.23"></rect>
+<rect class="sx-glass-e" x="110" y="60.00" width="210" height="13.08"></rect>
+<line class="sx-tr" x1="110" x2="320" y1="386.92" y2="386.92"></line>
+<line class="sx-tr" x1="110" x2="320" y1="347.69" y2="347.69"></line>
+<line class="sx-tr" x1="110" x2="320" y1="249.62" y2="249.62"><animate attributeName="y1" dur="12s" repeatCount="indefinite" values="249.62;249.62;223.46;223.46;249.62" keyTimes="0;0.5833;0.6667;0.9667;1"/><animate attributeName="y2" dur="12s" repeatCount="indefinite" values="249.62;249.62;223.46;223.46;249.62" keyTimes="0;0.5833;0.6667;0.9667;1"/></line>
+<line class="sx-tr" x1="110" x2="320" y1="210.38" y2="210.38"><animate attributeName="y1" dur="12s" repeatCount="indefinite" values="210.38;210.38;184.23;184.23;210.38" keyTimes="0;0.5833;0.6667;0.9667;1"/><animate attributeName="y2" dur="12s" repeatCount="indefinite" values="210.38;210.38;184.23;184.23;210.38" keyTimes="0;0.5833;0.6667;0.9667;1"/></line>
+<line class="sx-tr" x1="110" x2="320" y1="112.31" y2="112.31"></line>
+<line class="sx-tr" x1="110" x2="320" y1="73.08" y2="73.08"></line>
+<path class="sx-mul" d="M180 60V400 M250 60V400"/>
+<rect class="sx-wall" x="110" y="60" width="210" height="340"/>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3333;0.3542;0.5833;0.6042;1"/><rect class="sx-hot" x="110" y="197.31" width="210" height="13.08"/></g>
+<path class="sx-lvl" d="M80 360.77H110 M320 360.77H360"/><text class="sx-tag" x="366" y="364.77">L2  4500</text>
+<g><animateTransform attributeName="transform" type="translate" dur="12s" repeatCount="indefinite" values="0 0;0 0;0 -26.15;0 -26.15;0 0" keyTimes="0;0.2500;0.3333;0.9667;1"/><path class="sx-lvl" d="M80 223.46H110 M320 223.46H360"/><text class="sx-tag" x="366" y="227.46">L3  7650<animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;0.2500;0.2667;0.9667;1"/></text><text class="sx-tag acc" x="366" y="227.46" opacity="0">L3  8250<animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.2500;0.2667;0.9667;1"/></text></g>
+<path class="sx-lvl" d="M80 86.15H110 M320 86.15H360"/><text class="sx-tag" x="366" y="90.15">L4  10800</text>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0208;0.2500;0.2708;1"/><text class="sx-st" x="16" y="30"><tspan class="sx-n">1</tspan>  Aligned: a spandrel at every slab</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2500;0.2708;0.5500;0.5708;1"/><text class="sx-st acc" x="16" y="30"><tspan class="sx-n">2</tspan>  Level 3 up 600 mm: slab edge behind glass</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5500;0.5708;0.9667;0.9875;1"/><text class="sx-st" x="16" y="30"><tspan class="sx-n">3</tspan>  Run again: 2 lines moved, panels follow</text></g>
+</svg>
+            </div>
+          </figure>
+        </div>
+      </section>
+      <p class="tc-link"><span class="tc-link-k">GitHub</span><a href="https://github.com/xiaoxuansu/spandrelsync" rel="noopener">github.com/xiaoxuansu/spandrelsync</a></p>
+    </div>
+  </details>
+
+  <details class="tool-card" id="layoutsync">
+    <summary>
+      <span class="tc-art" aria-hidden="true"><svg viewBox="0 0 96 64"><rect class="a-sheet" x="1" y="1" width="94" height="62"/><rect class="a-vp" x="12" y="12" width="34" height="20"/><rect class="a-hot" x="50" y="12" width="34" height="20"/><rect class="a-vp" x="12" y="36" width="34" height="18"/><rect class="a-vp" x="50" y="36" width="34" height="18"/></svg></span>
+      <span class="tc-main">
+        <h2 class="tc-name">LayoutSync<span class="tc-kind">InDesign plugin</span></h2>
+        <span class="tc-desc">Places drawings and renderings into the frames of a predefined InDesign template, by the page number in each file name or in order.</span>
+        <span class="tc-tags">InDesign · UXP · JavaScript</span>
+      </span>
+      <span class="tc-toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="tc-body">
+      <div class="tc-hero">
+        <div>
+          <p class="tc-eyebrow">Workflow</p>
+          <h3 class="tc-h">Booklet pages laid out from a template</h3>
+          <p class="tc-p">An InDesign plugin with its own panel that automates template-based image placement. A designer picks a folder or a set of images and a predefined layout; LayoutSync places each image in its graphic frame, sizes and fits it as the template says, and writes its caption. Running it again swaps in updated images, so rezoning booklets and presentations keep the team's graphic standards without manual resizing.</p>
+          <dl class="stack" aria-label="Tech stack">
+            <div><dt>Runs as</dt><dd>A UXP plugin panel in InDesign 2024 or later; a script version for older releases</dd></div>
+            <div><dt>InDesign</dt><dd>Scripting DOM · parent pages · frame fitting · PDF place options</dd></div>
+            <div><dt>Language</dt><dd>JavaScript (UXP) · ExtendScript</dd></div>
+            <div><dt>Testing</dt><dd>Node test runner</dd></div>
+          </dl>
+        </div>
+        <div class="tc-outcomes">
+          <p class="tc-oh">Key outcomes</p>
+          <ul class="outcomes2">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M3 13l9 5 9-5"/></svg><span>Images land in the template's frames, sized and fitted</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11 M12 20V5 M19 20v-7 M3 20h18"/></svg><span>Page number from the file name; @Name picks the layout</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Every page listed before anything is placed</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.5 4.5L20 16 M20 20v-4h-4"/></svg><span>Run again: updated images, same frames</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg><span>Fourteen standard layouts, built from the page size</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="detail" aria-labelledby="t-ly-detail">
+        <h3 class="tc-h2" id="t-ly-detail">Workflow in detail</h3>
+        <div class="rv-grid ly-grid">
+          <figure class="rpanel ly-wide">
+            <p class="rhead"><span class="rnum">1</span><span class="rtitle">The LayoutSync panel</span></p>
+            <p class="rdesc">A folder of numbered files: every page is listed before anything is placed, then one run fills pages 2 to 4 and reports the file it skipped.</p>
+            <div class="rcard ly-shot"><a href="media/layoutsync/panel-ui.jpg" target="_blank" rel="noopener" title="Open full size"><img src="../media/layoutsync/panel-ui.jpg?v=9eafd2895b" width="1440" height="820" alt="The LayoutSync panel beside the Pages panel and page 3 of the booklet: the preview lists pages 2 to 4 and cover.jpg without a page number, and the summary reads 7 images placed on 3 pages." loading="lazy"></a></div>
+          </figure>
+          <figure class="rpanel ly-wide">
+            <p class="rhead"><span class="rnum">2</span><span class="rtitle">Templates: fourteen layouts</span></p>
+            <p class="rdesc">Parent pages with frames named img 1, img 2 and captions cap 1, cap 2, built from the document's page size and margins. Seven carry a section heading.</p>
+            <div class="rcard rscroll">
+<svg class="rv ly-lay" viewBox="0 0 780 436" role="img" aria-label="The 14 standard layouts drawn to scale, from Full bleed to Section opener, with their image frames, captions and heading text.">
+<g transform="translate(16 16)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c0"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c0)">
+<rect class="ly-fill" x="-1.0" y="-1.0" width="137.9" height="98.1"/>
+</g><text class="ly-name" x="0" y="113">B-Full bleed</text><text class="ly-sub" x="0" y="127">1 frame · fill</text></g>
+<g transform="translate(170 16)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c1"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c1)">
+<rect class="ly-fill" x="4.9" y="9.7" width="83.3" height="74.4"/>
+<text class="ly-n" x="46.5" y="49.9" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="87.2" width="45.8" height="1.2"/>
+<rect class="ly-txt" x="92.0" y="11.2" width="31.3" height="2"/>
+<rect class="ly-txt" x="92.0" y="19.2" width="31.3" height="2"/>
+</g><text class="ly-name" x="0" y="113">C-Feature</text><text class="ly-sub" x="0" y="127">1 frame · fill</text></g>
+<g transform="translate(324 16)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c2"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c2)">
+<rect class="ly-fit" x="4.9" y="9.7" width="61.9" height="75.2"/>
+<text class="ly-n" x="35.8" y="50.3" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="87.2" width="34.0" height="1.2"/>
+<rect class="ly-fit" x="69.3" y="9.7" width="61.9" height="75.2"/>
+<text class="ly-n" x="100.2" y="50.3" text-anchor="middle">2</text>
+<rect class="ly-cap" x="69.3" y="87.2" width="34.0" height="1.2"/>
+</g><text class="ly-name" x="0" y="113">D-Two up</text><text class="ly-sub" x="0" y="127">2 frames · fit</text></g>
+<g transform="translate(478 16)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c3"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c3)">
+<rect class="ly-fill" x="4.9" y="9.7" width="40.4" height="75.2"/>
+<text class="ly-n" x="25.1" y="50.3" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="87.2" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="47.8" y="9.7" width="40.4" height="75.2"/>
+<text class="ly-n" x="68.0" y="50.3" text-anchor="middle">2</text>
+<rect class="ly-cap" x="47.8" y="87.2" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="90.7" y="9.7" width="40.4" height="75.2"/>
+<text class="ly-n" x="110.9" y="50.3" text-anchor="middle">3</text>
+<rect class="ly-cap" x="90.7" y="87.2" width="22.2" height="1.2"/>
+</g><text class="ly-name" x="0" y="113">E-Three up</text><text class="ly-sub" x="0" y="127">3 frames · fill</text></g>
+<g transform="translate(632 16)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c4"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c4)">
+<rect class="ly-fill" x="4.9" y="9.7" width="75.8" height="74.4"/>
+<text class="ly-n" x="42.7" y="49.9" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="87.2" width="41.7" height="1.2"/>
+<rect class="ly-fill" x="83.2" y="9.7" width="48.0" height="34.4"/>
+<text class="ly-n" x="107.1" y="29.9" text-anchor="middle">2</text>
+<rect class="ly-cap" x="83.2" y="46.4" width="26.4" height="1.2"/>
+<rect class="ly-fill" x="83.2" y="49.7" width="48.0" height="34.4"/>
+<text class="ly-n" x="107.1" y="69.9" text-anchor="middle">3</text>
+<rect class="ly-cap" x="83.2" y="87.2" width="26.4" height="1.2"/>
+</g><text class="ly-name" x="0" y="113">F-One plus two</text><text class="ly-sub" x="0" y="127">3 frames · fill</text></g>
+<g transform="translate(16 156)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c5"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c5)">
+<rect class="ly-fit" x="4.9" y="9.7" width="61.9" height="34.4"/>
+<text class="ly-n" x="35.8" y="29.9" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="46.4" width="34.0" height="1.2"/>
+<rect class="ly-fit" x="69.3" y="9.7" width="61.9" height="34.4"/>
+<text class="ly-n" x="100.2" y="29.9" text-anchor="middle">2</text>
+<rect class="ly-cap" x="69.3" y="46.4" width="34.0" height="1.2"/>
+<rect class="ly-fit" x="4.9" y="50.5" width="61.9" height="34.4"/>
+<text class="ly-n" x="35.8" y="70.7" text-anchor="middle">3</text>
+<rect class="ly-cap" x="4.9" y="87.2" width="34.0" height="1.2"/>
+<rect class="ly-fit" x="69.3" y="50.5" width="61.9" height="34.4"/>
+<text class="ly-n" x="100.2" y="70.7" text-anchor="middle">4</text>
+<rect class="ly-cap" x="69.3" y="87.2" width="34.0" height="1.2"/>
+</g><text class="ly-name" x="0" y="113">G-Four grid</text><text class="ly-sub" x="0" y="127">4 frames · fit</text></g>
+<g transform="translate(170 156)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c6"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c6)">
+<rect class="ly-fill" x="4.9" y="9.7" width="40.4" height="34.4"/>
+<text class="ly-n" x="25.1" y="29.9" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="46.4" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="47.8" y="9.7" width="40.4" height="34.4"/>
+<text class="ly-n" x="68.0" y="29.9" text-anchor="middle">2</text>
+<rect class="ly-cap" x="47.8" y="46.4" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="90.7" y="9.7" width="40.4" height="34.4"/>
+<text class="ly-n" x="110.9" y="29.9" text-anchor="middle">3</text>
+<rect class="ly-cap" x="90.7" y="46.4" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="4.9" y="50.5" width="40.4" height="34.4"/>
+<text class="ly-n" x="25.1" y="70.7" text-anchor="middle">4</text>
+<rect class="ly-cap" x="4.9" y="87.2" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="47.8" y="50.5" width="40.4" height="34.4"/>
+<text class="ly-n" x="68.0" y="70.7" text-anchor="middle">5</text>
+<rect class="ly-cap" x="47.8" y="87.2" width="22.2" height="1.2"/>
+<rect class="ly-fill" x="90.7" y="50.5" width="40.4" height="34.4"/>
+<text class="ly-n" x="110.9" y="70.7" text-anchor="middle">6</text>
+<rect class="ly-cap" x="90.7" y="87.2" width="22.2" height="1.2"/>
+</g><text class="ly-name" x="0" y="113">H-Six grid</text><text class="ly-sub" x="0" y="127">6 frames · fill</text></g>
+<g transform="translate(324 156)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c7"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c7)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="30.0" width="75.8" height="2"/>
+<rect class="ly-fill" x="4.9" y="38.5" width="22.7" height="20.8"/>
+<text class="ly-n" x="16.2" y="51.9" text-anchor="middle">1</text>
+<rect class="ly-cap" x="4.9" y="61.2" width="12.5" height="1.2"/>
+<rect class="ly-fill" x="30.1" y="38.5" width="22.7" height="20.8"/>
+<text class="ly-n" x="41.5" y="51.9" text-anchor="middle">2</text>
+<rect class="ly-cap" x="30.1" y="61.2" width="12.5" height="1.2"/>
+<rect class="ly-fill" x="4.9" y="64.9" width="22.7" height="20.8"/>
+<text class="ly-n" x="16.2" y="78.3" text-anchor="middle">3</text>
+<rect class="ly-cap" x="4.9" y="87.6" width="12.5" height="1.2"/>
+<rect class="ly-fill" x="30.1" y="64.9" width="22.7" height="20.8"/>
+<text class="ly-n" x="41.5" y="78.3" text-anchor="middle">4</text>
+<rect class="ly-cap" x="30.1" y="87.6" width="12.5" height="1.2"/>
+<rect class="ly-fit" x="57.9" y="36.9" width="73.2" height="52.8"/>
+<text class="ly-n" x="94.5" y="66.3" text-anchor="middle">5</text>
+</g><text class="ly-name" x="0" y="113">I-Numbered key</text><text class="ly-sub" x="0" y="127">5 frames · fill</text></g>
+<g transform="translate(478 156)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c8"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c8)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="30.0" width="75.8" height="2"/>
+<rect class="ly-fit" x="42.7" y="36.9" width="88.4" height="52.8"/>
+<text class="ly-n" x="86.9" y="66.3" text-anchor="middle">1</text>
+<rect class="ly-fill" x="4.9" y="36.9" width="34.1" height="18.8"/>
+<text class="ly-n" x="21.9" y="49.3" text-anchor="middle">2</text>
+<rect class="ly-fill" x="4.9" y="56.9" width="34.1" height="32.8"/>
+<text class="ly-n" x="21.9" y="76.3" text-anchor="middle">3</text>
+</g><text class="ly-name" x="0" y="113">J-Drawing and two</text><text class="ly-sub" x="0" y="127">3 frames · fit</text></g>
+<g transform="translate(632 156)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c9"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c9)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="30.0" width="75.8" height="2"/>
+<rect class="ly-fit" x="42.7" y="36.9" width="88.4" height="52.8"/>
+<text class="ly-n" x="86.9" y="66.3" text-anchor="middle">1</text>
+<rect class="ly-fill" x="4.9" y="36.9" width="34.1" height="16.8"/>
+<text class="ly-n" x="21.9" y="48.3" text-anchor="middle">2</text>
+<rect class="ly-fill" x="4.9" y="54.9" width="34.1" height="16.8"/>
+<text class="ly-n" x="21.9" y="66.3" text-anchor="middle">3</text>
+<rect class="ly-fill" x="4.9" y="72.9" width="34.1" height="16.8"/>
+<text class="ly-n" x="21.9" y="84.3" text-anchor="middle">4</text>
+</g><text class="ly-name" x="0" y="113">K-Drawing and three</text><text class="ly-sub" x="0" y="127">4 frames · fit</text></g>
+<g transform="translate(16 296)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c10"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c10)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="30.0" width="46.5" height="2"/>
+<rect class="ly-txt" x="4.9" y="40.0" width="46.5" height="2"/>
+<rect class="ly-fill" x="70.5" y="28.1" width="60.6" height="29.6"/>
+<text class="ly-n" x="100.8" y="45.9" text-anchor="middle">1</text>
+<rect class="ly-fill" x="70.5" y="59.3" width="60.6" height="30.4"/>
+<text class="ly-n" x="100.8" y="77.5" text-anchor="middle">2</text>
+<rect class="ly-fit" x="4.9" y="54.5" width="53.0" height="29.6"/>
+<text class="ly-n" x="31.4" y="72.3" text-anchor="middle">3</text>
+<rect class="ly-cap" x="4.9" y="86.4" width="29.2" height="1.2"/>
+</g><text class="ly-name" x="0" y="113">L-Text and pair</text><text class="ly-sub" x="0" y="127">3 frames · fill</text></g>
+<g transform="translate(170 296)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c11"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c11)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="30.0" width="75.8" height="2"/>
+<rect class="ly-fill" x="4.9" y="36.9" width="39.1" height="52.8"/>
+<text class="ly-n" x="24.4" y="66.3" text-anchor="middle">1</text>
+<rect class="ly-fill" x="45.3" y="36.9" width="85.9" height="52.8"/>
+<text class="ly-n" x="88.2" y="66.3" text-anchor="middle">2</text>
+</g><text class="ly-name" x="0" y="113">M-Tall and wide</text><text class="ly-sub" x="0" y="127">2 frames · fill</text></g>
+<g transform="translate(324 296)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c12"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c12)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-fill" x="4.9" y="30.5" width="126.3" height="59.2"/>
+<text class="ly-n" x="68.0" y="63.1" text-anchor="middle">1</text>
+</g><text class="ly-name" x="0" y="113">N-Heading and wide</text><text class="ly-sub" x="0" y="127">1 frame · fill</text></g>
+<g transform="translate(478 296)"><rect class="ly-page" width="136" height="96"/>
+<clipPath id="ly-c13"><rect width="136" height="96"/></clipPath><g clip-path="url(#ly-c13)">
+<rect class="ly-txt" x="4.9" y="11.2" width="30.3" height="2"/>
+<rect class="ly-txt" x="4.9" y="20.0" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="25.2" width="75.8" height="2"/>
+<rect class="ly-txt" x="4.9" y="30.0" width="75.8" height="2"/>
+<rect class="ly-fill" x="4.9" y="41.7" width="59.4" height="33.6"/>
+<text class="ly-n" x="34.5" y="61.5" text-anchor="middle">1</text>
+<rect class="ly-txt" x="80.6" y="43.2" width="40.4" height="2"/>
+</g><text class="ly-name" x="0" y="113">O-Section opener</text><text class="ly-sub" x="0" y="127">1 frame · fill</text></g>
+<g transform="translate(632 306)"><rect class="ly-fill" width="16" height="11"/><text class="ly-sub" x="24" y="10">fill: renderings, photos</text>
+<rect class="ly-fit" y="22" width="16" height="11"/><text class="ly-sub" x="24" y="32">fit: drawings, diagrams</text>
+<rect class="ly-cap" y="48" width="16" height="2"/><text class="ly-sub" x="24" y="52">caption from the file name</text></g>
+</svg>
+            </div>
+          </figure>
+          <figure class="rpanel ly-wide">
+            <p class="rhead"><span class="rnum"></span><span class="rtitle">Result: pages 2 to 4</span></p>
+            <p class="rdesc">The same folder, placed: each page takes the layout named in its file or folder name, images fill their frames, and captions come from the file names.</p>
+            <div class="rcard">
+<div class="ly-pages">
+<figure class="ly-p"><div class="ly-sheet"><img class="ly-fill" style="top:31.724%;left:3.571%;width:92.857%;height:61.542%" src="../media/layoutsync/campus-aerial.jpg?v=932912e510" width="420" height="355" alt="Campus aerial" loading="lazy"><span class="ly-tf ly-tf-chapter" style="top:10.101%;left:3.571%;width:27.857%;font-size:1.092cqw;letter-spacing:0em">1  Chapter</span><span class="ly-tf ly-tf-title" style="top:19.249%;left:3.571%;width:69.643%;font-size:1.966cqw;letter-spacing:0.15em">Section title</span><span class="ly-tf ly-tf-subtitle" style="top:24.655%;left:3.571%;width:69.643%;font-size:0.764cqw;letter-spacing:0.3em">SECTION SUBTITLE</span><span class="ly-num">2</span></div><figcaption>p.2 · N-Heading and wide</figcaption></figure>
+<figure class="ly-p"><div class="ly-sheet"><img class="ly-fill" style="top:43.367%;left:3.571%;width:43.643%;height:34.929%" src="../media/layoutsync/atrium.jpg?v=91a0d247e0" width="420" height="355" alt="Atrium" loading="lazy"><span class="ly-tf ly-tf-chapter" style="top:10.101%;left:3.571%;width:27.857%;font-size:1.092cqw;letter-spacing:0em">1  Chapter</span><span class="ly-tf ly-tf-title" style="top:19.249%;left:3.571%;width:69.643%;font-size:1.966cqw;letter-spacing:0.15em">Section title</span><span class="ly-tf ly-tf-subtitle" style="top:24.655%;left:3.571%;width:69.643%;font-size:0.764cqw;letter-spacing:0.3em">SECTION SUBTITLE</span><span class="ly-tf ly-tf-lede" style="top:29.645%;left:3.571%;width:69.643%;font-size:1.201cqw;letter-spacing:0em">One sentence on what this page shows.</span><span class="ly-tf ly-tf-contents" style="top:43.367%;left:59.286%;width:37.143%;font-size:1.201cqw;letter-spacing:0em">1  Topic<br>2  Topic<br>3  Topic<br>4  Topic<br>5  Topic</span><span class="ly-num">3</span></div><figcaption>p.3 · O-Section opener</figcaption></figure>
+<figure class="ly-p"><div class="ly-sheet"><img class="ly-fill" style="top:10.101%;left:3.571%;width:45.500%;height:35.761%" src="../media/layoutsync/atrium.jpg?v=91a0d247e0" width="420" height="355" alt="Atrium" loading="lazy"><img class="ly-fill" style="top:10.101%;left:50.929%;width:45.500%;height:35.761%" src="../media/layoutsync/courtyard.jpg?v=5a65af9e53" width="420" height="355" alt="Courtyard" loading="lazy"><img class="ly-fill" style="top:52.515%;left:3.571%;width:45.500%;height:35.761%" src="../media/layoutsync/gateway.jpg?v=07396e9ac6" width="420" height="355" alt="Gateway" loading="lazy"><img class="ly-fill" style="top:52.515%;left:50.929%;width:45.500%;height:35.761%" src="../media/layoutsync/street-corner.jpg?v=b1b7620db9" width="420" height="355" alt="Street corner" loading="lazy"><span class="ly-capt" style="top:46.694%;left:3.571%;width:45.500%">Atrium</span><span class="ly-capt" style="top:46.694%;left:50.929%;width:45.500%">Courtyard</span><span class="ly-capt" style="top:89.108%;left:3.571%;width:45.500%">Gateway</span><span class="ly-capt" style="top:89.108%;left:50.929%;width:45.500%">Street corner</span><span class="ly-num">4</span></div><figcaption>p.4 · G-Four grid</figcaption></figure>
+</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </details>
+</main>
+<script>
+  (() => {
+    const svg = document.getElementById("arch-svg");
+    const play = document.getElementById("arch-play");
+    const buttons = [...document.querySelectorAll("#arch-steps button")];
+    if (!svg || !svg.pauseAnimations) return;
+    const LOOP = 12;
+    const starts = buttons.map((b) => Number(b.dataset.at));
+    const setPlaying = (on) => {
+      if (on) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+      play.textContent = on ? "Pause" : "Play";
+      play.setAttribute("aria-pressed", String(!on));
+    };
+    const mark = () => {
+      const t = svg.getCurrentTime() % LOOP;
+      let current = 0;
+      starts.forEach((s, i) => { if (t >= s) current = i; });
+      buttons.forEach((b, i) => (i === current ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+      requestAnimationFrame(mark);
+    };
+    play.addEventListener("click", () => setPlaying(svg.animationsPaused()));
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const loopStart = Math.floor(svg.getCurrentTime() / LOOP) * LOOP;
+      svg.setCurrentTime(loopStart + Number(b.dataset.at) + 0.4);
+      setPlaying(false);
+    }));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      svg.setCurrentTime(0.4);
+      setPlaying(false);
+    }
+    mark();
+  })();
+</script>
+<script>
+  (() => {
+    const card = document.getElementById("sheetsync");
+    const svg = document.getElementById("arch-svg");
+    if (!card) return;
+    card.addEventListener("toggle", () => {
+      if (card.open && svg && svg.setCurrentTime) svg.setCurrentTime(0);
+    });
+  })();
+</script>
+
+</body>
+</html>

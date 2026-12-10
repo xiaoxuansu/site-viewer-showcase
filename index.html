@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Site Viewer Showcase</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fafbfc'/%3E%3Cpath d='M7 9 24 6 26 23 9 26Z' fill='none' stroke='%23d23630' stroke-width='2.5' stroke-dasharray='5 3'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<style>.tabs{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}.tabs-in{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}.tabs-in::-webkit-scrollbar{display:none}@media (min-width:720px){.tabs-in{padding:0 max(40px,env(safe-area-inset-right,0px)) 0 max(40px,env(safe-area-inset-left,0px));gap:40px}}.tabs a{display:flex;align-items:baseline;gap:10px;padding:17px 0 14px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font:600 .74rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:color .15s ease,border-color .15s ease}.tabs a:hover{color:var(--ink)}.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.tabs-n{font-variant-numeric:tabular-nums;color:var(--line)}.tabs a[aria-current=page] .tabs-n{color:var(--accent)}.tabs-s{display:none}@media (max-width:600px){.tabs-in{gap:18px}.tabs a{gap:7px;font-size:.7rem;letter-spacing:.08em}.tabs-f{display:none}.tabs-s{display:inline}}@media (max-width:360px){.tabs-in{gap:12px}.tabs a{gap:5px;letter-spacing:.04em}}</style>
+<nav class="tabs" aria-label="Projects"><div class="tabs-in"><a href="./" aria-current="page"><span class="tabs-n">01</span><span class="tabs-f">Site Viewer</span><span class="tabs-s">Site Viewer</span></a><a href="rendering/"><span class="tabs-n">02</span><span class="tabs-f">Rendering Pipeline</span><span class="tabs-s">Rendering</span></a><a href="revit/"><span class="tabs-n">03</span><span class="tabs-f">Design Automation</span><span class="tabs-s">Automation</span></a></div></nav>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Montserrat:wght@500;600&display=swap">
+<style>
+  :root {
+    --paper: #fafbfc;
+    --panel: #ffffff;
+    --ink: #2f3133;
+    --muted: #686c70;
+    --rule: #dfe1e0;
+    --line: #8f9599;
+    --accent: #d23630;
+    --site: #c46060;
+    --display: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --max: 1240px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141617;
+      --panel: #1c1f21;
+      --ink: #e6e7e6;
+      --muted: #9b9fa2;
+      --rule: #2d3133;
+      --line: #6b7276;
+      --accent: #ee5b50;
+      --site: #d77a7a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #141617;
+    --panel: #1c1f21;
+    --ink: #e6e7e6;
+    --muted: #9b9fa2;
+    --rule: #2d3133;
+    --line: #6b7276;
+    --accent: #ee5b50;
+    --site: #d77a7a;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 720px) {
+    .wrap {
+      padding-left: max(40px, env(safe-area-inset-left, 0px));
+      padding-right: max(40px, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .title {
+    font: 600 1.05rem/1.3 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .subtitle {
+    font: 500 1rem/1.4 var(--display);
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin: 0.35rem 0 0;
+  }
+  code, .mono {
+    font-family: var(--mono);
+    font-size: 0.88em;
+  }
+
+  .top {
+    padding-block: 40px 28px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .top .eyebrow {
+    font: 500 0.75rem/1 var(--display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+  .top h1 {
+    font: 600 clamp(2.2rem, 6vw, 3.6rem)/1.02 var(--display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .top h1 .line {
+    display: block;
+    width: 3.2rem;
+    height: 3px;
+    background: var(--accent);
+    margin-top: 18px;
+  }
+  .lead {
+    max-width: 62ch;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    margin: 22px 0 0;
+  }
+  .lead-more {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .top-grid {
+    display: grid;
+    gap: 28px;
+  }
+  .top-media .shot {
+    border-color: var(--rule);
+  }
+  @media (min-width: 1000px) {
+    .top-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 48px;
+      align-items: center;
+    }
+  }
+  .stack {
+    display: grid;
+    gap: 5px;
+    margin: 22px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .stack div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+  }
+  .stack dt {
+    font: 600 0.7rem/1.4 var(--display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .stack dd {
+    margin: 0;
+    font: 400 0.84rem/1.45 var(--mono);
+    color: var(--muted);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    margin: 30px 0 0;
+    padding: 0;
+  }
+  .facts div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .facts dt {
+    font: 600 1.5rem/1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+  .facts dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .arch {
+    padding-block: 28px 44px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .arch-scroll {
+    overflow-x: auto;
+    margin-top: 16px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+  }
+  .arch svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+  .arch .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+  .arch .side { fill: var(--paper); stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 3; }
+  .arch .hl { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); stroke-width: 2; }
+  .arch .name { fill: var(--ink); font: 600 12.5px var(--display); letter-spacing: 0.1em; }
+  .arch .txt { fill: var(--muted); font: 400 12.5px var(--body); }
+  .arch .wire { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .arch .wire.back { stroke-dasharray: 6 5; }
+  .arch .head { fill: var(--line); }
+  .arch .token { fill: var(--accent); }
+  .arch .sheet { fill: var(--panel); stroke: var(--accent); stroke-width: 1.5; }
+  .arch .badge { fill: var(--accent); }
+  .arch .tick { fill: none; stroke: var(--panel); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .arch .note { fill: var(--muted); font: 500 12px var(--body); }
+  .arch-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-top: 18px;
+  }
+  .arch-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 6px 24px;
+    flex: 1 1 640px;
+    min-width: 0;
+  }
+  .arch-steps button {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px 6px 0;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: 400 0.92rem/1.45 var(--body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .arch-steps .n {
+    font: 600 0.8rem/1.8 var(--display);
+    text-align: right;
+  }
+  .arch-steps button[aria-current="step"] {
+    color: var(--ink);
+    border-left-color: var(--accent);
+  }
+  .arch-steps button[aria-current="step"] .n {
+    color: var(--accent);
+  }
+  .arch-steps button:focus-visible,
+  .arch-play:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .arch-play {
+    flex: 0 0 auto;
+    font: 500 0.85rem/1 var(--body);
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .spread {
+    display: grid;
+    gap: 22px;
+    padding-block: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 920px) {
+    .spread {
+      grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+  }
+  .copy {
+    min-width: 0;
+  }
+  .copy p {
+    margin: 18px 0 0;
+    max-width: 60ch;
+  }
+  .copy ul {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .copy li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 0.95rem;
+  }
+  .copy li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 14px;
+    border-top: 2px solid var(--accent);
+  }
+  .brief {
+    padding-block: 40px;
+    align-items: baseline;
+  }
+  .brief-text {
+    margin: 0;
+    max-width: 72ch;
+    font-size: 1.02rem;
+  }
+  figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--rule);
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .steps {
+    counter-reset: step;
+  }
+  .steps li {
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step);
+    top: 0;
+    width: auto;
+    border: 0;
+    font: 600 0.8rem/1.9 var(--display);
+    color: var(--accent);
+  }
+
+  .gallery {
+    padding-block: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 28px 24px;
+    margin-top: 28px;
+  }
+  @media (min-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .page {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: zoom-in;
+  }
+  .page img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    object-position: center;
+    background: #ffffff;
+    border: 1px solid var(--rule);
+    transition: border-color 0.15s ease;
+  }
+  .page:hover img,
+  .page:focus-visible img {
+    border-color: var(--accent);
+  }
+  .page:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .page .name {
+    font: 600 0.8rem/1.3 var(--display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .page .what {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: -6px;
+  }
+
+  .build {
+    padding-block: 56px;
+  }
+  .cols {
+    display: grid;
+    gap: 28px 40px;
+    margin-top: 28px;
+  }
+  @media (min-width: 820px) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cols h3 {
+    font: 600 0.78rem/1.3 var(--display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+    padding-top: 12px;
+    border-top: 2px solid var(--ink);
+  }
+  .cols p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  dialog {
+    width: fit-content;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    color: var(--ink);
+  }
+  dialog::backdrop {
+    background: rgba(20, 22, 23, 0.72);
+  }
+  .dlg-bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--rule);
+  }
+  .dlg-bar p {
+    margin: 0;
+    font: 600 0.8rem/1.3 var(--display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .dlg-bar button {
+    font: 500 0.85rem/1 var(--body);
+    padding: 8px 14px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .dlg-bar button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  dialog img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(1400px, calc(100vw - 34px));
+    max-height: calc(100vh - 34px - 56px);
+    margin: 0 auto;
+    background: #ffffff;
+  }
+</style>
+
+<header class="top">
+  <div class="wrap top-grid">
+    <div>
+      <h1>Site Viewer<span class="line" aria-hidden="true"></span></h1>
+    <p class="lead">Site Viewer is an AI-powered 3D platform that automates site analysis, shadow studies and drawing production for architectural projects.</p>
+    <p class="lead lead-more">Designers ask in plain language or make a standard drawing in one click. The AI agent turns each request into MCP tool calls, and a built-in approval step keeps the designer in control. It combines BIM models, 3D city context and open GIS data to cut repetitive work on municipal submission drawings.</p>
+    <dl class="facts">
+      <div><dt>14</dt><dd>page commands</dd></div>
+      <div><dt>22</dt><dd>typed agent tools</dd></div>
+      <div><dt>35</dt><dd>evaluation requests</dd></div>
+      <div><dt>4</dt><dd>checks before every commit</dd></div>
+    </dl>
+    <dl class="stack" aria-label="Tech stack">
+      <div><dt>Frontend</dt><dd>Vite · React · TypeScript</dd></div>
+      <div><dt>3D</dt><dd>CesiumJS · Google Photorealistic 3D Tiles (Cesium ion)</dd></div>
+      <div><dt>BIM</dt><dd>web-ifc</dd></div>
+      <div><dt>Geometry</dt><dd>polygon-clipping</dd></div>
+      <div><dt>Agent</dt><dd>Claude Code · MCP SDK · Zod</dd></div>
+      <div><dt>Bridge</dt><dd>Node · WebSocket (ws)</dd></div>
+      <div><dt>Data</dt><dd>OpenStreetMap (Overpass API) · City of Vancouver Open Data API · Esri World Imagery</dd></div>
+      <div><dt>Testing</dt><dd>Playwright · tsx</dd></div>
+      <div><dt>Scripts</dt><dd>Python · Pillow · IfcOpenShell</dd></div>
+    </dl>
+    </div>
+    <figure class="top-media">
+      <img class="shot" src="media/orbit.webp?v=5ff7a2a8e6" width="820" height="693" alt="The camera circles the site: the Site Context drawing, then the same view on satellite imagery, then the real city in 3D around the massing, then Development Summary and Zoning District.">
+      <figcaption>Orbiting the site: Site Context, satellite ground, the 3D city (Google Photorealistic 3D Tiles), Development Summary, Zoning District.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <section class="wrap arch" aria-labelledby="t-arch">
+    <h2 class="title" id="t-arch">How it works</h2>
+    <p class="subtitle">One request, from click to finished page</p>
+    <div class="arch-scroll">
+      <svg id="arch-svg" viewBox="0 20 1040 400" role="img" aria-labelledby="arch-title arch-desc">
+        <title id="arch-title">Site Viewer architecture</title>
+        <desc id="arch-desc">A designer's click or request goes to the Claude agent, which follows the page's skill file and calls typed tools on the MCP server. Each call is written to the audit log and approved by the page command, auto-approve or a person, then the viewer draws it: the design model, imported from Revit as IFC or as a GLB, on open data. The finished page returns to the chat.</desc>
+        <defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <g>
+        <path class="wire" d="M188 202 H228" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M396 202 H436" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M604 202 H644" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M812 202 H852" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M312 300 V254" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M520 254 V300" marker-end="url(#arch-arrow)"/>
+        <path class="wire" d="M936 300 V254" marker-end="url(#arch-arrow)"/>
+        <path class="wire back" d="M936 150 V70 H104 V150" marker-end="url(#arch-arrow)"/>
+        </g>
+        <text class="note" x="520" y="48" text-anchor="middle">The finished page comes back to the chat, at print size</text>
+        <g>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0833;0.1667"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M188 202 H228" keyPoints="0;0;1;1" keyTimes="0;0.0833;0.1667;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1333;0.2000"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M312 300 V254" keyPoints="0;0;1;1" keyTimes="0;0.1333;0.2000;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2667;0.3333"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M396 202 H436" keyPoints="0;0;1;1" keyTimes="0;0.2667;0.3333;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3667;0.4167"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M520 254 V300" keyPoints="0;0;1;1" keyTimes="0;0.3667;0.4167;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4500;0.5000"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M604 202 H644" keyPoints="0;0;1;1" keyTimes="0;0.4500;0.5000;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6167;0.6667"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M812 202 H852" keyPoints="0;0;1;1" keyTimes="0;0.6167;0.6667;1"/></circle>
+        <circle r="6" class="token" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6667;0.7333"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M936 300 V254" keyPoints="0;0;1;1" keyTimes="0;0.6667;0.7333;1"/></circle>
+        <rect class="sheet" x="-7" y="-9" width="14" height="18" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7833;0.9167"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M936 150 V70 H104 V150" keyPoints="0;0;1;1" keyTimes="0;0.7833;0.9167;1"/></rect>
+        </g>
+        <g>
+        <rect class="box" x="20" y="150" width="168" height="104"/>
+        <rect class="hl" x="20" y="150" width="168" height="104" opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.0875;0.1000;0.9167;0.9292;1"/></rect>
+        <text class="name" x="34" y="180">DESIGNER</text>
+        <text class="txt" x="34" y="204">Clicks a page button</text>
+        <text class="txt" x="34" y="224">or types a request</text>
+        <text class="txt" x="34" y="244">in the chat</text>
+        </g>
+        <g>
+        <rect class="box" x="228" y="150" width="168" height="104"/>
+        <rect class="hl" x="228" y="150" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1667;0.1792;0.2708;0.2833;1"/></rect>
+        <text class="name" x="242" y="180">CLAUDE AGENT</text>
+        <text class="txt" x="242" y="204">Headless Claude Code</text>
+        <text class="txt" x="242" y="224">follows the skill</text>
+        <text class="txt" x="242" y="244">step by step</text>
+        </g>
+        <g>
+        <rect class="box" x="436" y="150" width="168" height="104"/>
+        <rect class="hl" x="436" y="150" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3333;0.3458;0.4375;0.4500;1"/></rect>
+        <text class="name" x="450" y="180">MCP SERVER</text>
+        <text class="txt" x="450" y="204">22 typed tools:</text>
+        <text class="txt" x="450" y="224">camera, sun, style,</text>
+        <text class="txt" x="450" y="244">layers, capture</text>
+        </g>
+        <g>
+        <rect class="box" x="644" y="150" width="168" height="104"/>
+        <rect class="hl" x="644" y="150" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5000;0.5125;0.6042;0.6167;1"/></rect>
+        <text class="name" x="658" y="180">REVIEW</text>
+        <text class="txt" x="658" y="204">Approved by the page</text>
+        <text class="txt" x="658" y="224">command, auto-approve</text>
+        <text class="txt" x="658" y="244">or a person</text>
+        </g>
+        <g>
+        <rect class="box" x="852" y="150" width="168" height="104"/>
+        <rect class="hl" x="852" y="150" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6667;0.6792;0.7708;0.7833;1"/></rect>
+        <text class="name" x="866" y="180">VIEWER</text>
+        <text class="txt" x="866" y="204">CesiumJS 3D scene,</text>
+        <text class="txt" x="866" y="224">labels and legend,</text>
+        <text class="txt" x="866" y="244">page composer</text>
+        </g>
+        <g>
+        <rect class="side" x="228" y="300" width="168" height="104"/>
+        <rect class="hl" x="228" y="300" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1333;0.1458;0.2708;0.2833;1"/></rect>
+        <text class="name" x="242" y="330">SKILL FILES</text>
+        <text class="txt" x="242" y="354">14 page commands,</text>
+        <text class="txt" x="242" y="374">one short SKILL.md</text>
+        <text class="txt" x="242" y="394">file each</text>
+        </g>
+        <g>
+        <rect class="side" x="436" y="300" width="168" height="104"/>
+        <rect class="hl" x="436" y="300" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3833;0.3958;0.4542;0.4667;1"/></rect>
+        <text class="name" x="450" y="330">AUDIT LOG</text>
+        <text class="txt" x="450" y="354">Every call: what,</text>
+        <text class="txt" x="450" y="374">the outcome, and</text>
+        <text class="txt" x="450" y="394">who decided</text>
+        </g>
+        <g>
+        <rect class="side" x="852" y="300" width="168" height="104"/>
+        <rect class="hl" x="852" y="300" width="168" height="104" opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6500;0.6625;0.7708;0.7833;1"/></rect>
+        <text class="name" x="866" y="330">MODEL + DATA</text>
+        <text class="txt" x="866" y="354">Revit IFC or GLB model,</text>
+        <text class="txt" x="866" y="374">OSM, City of Vancouver,</text>
+        <text class="txt" x="866" y="394">Google 3D tiles</text>
+        </g>
+        <g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5500;0.5625;0.6208;0.6333;1"/><circle class="badge" cx="812" cy="150" r="12"/><path class="tick" d="M806 150 l4 4 l8 -8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="arch-foot">
+      <ol class="arch-steps" id="arch-steps">
+        <li><button type="button" data-at="0"><span class="n">1</span><span>A designer clicks a page button, or types a request in the chat.</span></button></li>
+        <li><button type="button" data-at="2.0"><span class="n">2</span><span>The agent reads that page's skill file: its steps, in order.</span></button></li>
+        <li><button type="button" data-at="3.8"><span class="n">3</span><span>Each step is a typed tool call on the MCP server, written to the audit log.</span></button></li>
+        <li><button type="button" data-at="5.6"><span class="n">4</span><span>The call is approved by the page command, by auto-approve, or by a person in Pending.</span></button></li>
+        <li><button type="button" data-at="7.6"><span class="n">5</span><span>The viewer draws the change on the 3D scene: the design model (Revit IFC or GLB) on open data.</span></button></li>
+        <li><button type="button" data-at="9.6"><span class="n">6</span><span>The finished page comes back to the chat, at print size.</span></button></li>
+      </ol>
+      <button class="arch-play" type="button" id="arch-play" aria-pressed="false">Pause</button>
+    </div>
+  </section>
+
+  <section class="wrap spread brief" aria-labelledby="t-input">
+    <h2 class="title" id="t-input">Design input</h2>
+    <p class="brief-text">Rooms exported from Revit as IFC, each with its volume, name, level and use.</p>
+  </section>
+
+  <section class="wrap spread" aria-labelledby="t-one-click">
+    <div class="copy">
+      <h2 class="title" id="t-one-click">One click, one page</h2>
+      <p class="subtitle">Zoning District, from click to page</p>
+      <p>Each page is a short skill file that lists its steps. Clicking its button runs them in order, and the chat ticks each one off as the map changes:</p>
+      <ul class="steps">
+        <li>Style and ground for the drawing</li>
+        <li>The analysis layer, from open data</li>
+        <li>The camera angle all analysis pages share</li>
+        <li>Labels, legend, then the page at print size</li>
+      </ul>
+      <p>The same command gives the same framing and legend every time, so a page is redrawn in one click when the massing changes.</p>
+    </div>
+    <figure>
+      <img class="shot" src="media/one-click.gif?v=48e7c7a840" width="960" height="624" alt="Clicking the Zoning District button: the chat lists each tool call as the map turns into a zoning map, and the finished page appears in the chat.">
+      <figcaption>Recorded in real time: under 20 seconds from click to page.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap spread" aria-labelledby="t-approval">
+    <div class="copy">
+      <h2 class="title" id="t-approval">Every change is approved</h2>
+      <p class="subtitle">A typed request, three approvals</p>
+      <p>A typed request goes through review. "Winter solstice at 3:30 pm, view from the southwest, shadows on" becomes three calls: <code>set_sun</code>, <code>set_camera</code> and <code>toggle_shadows</code>.</p>
+      <ul>
+        <li>Each call waits in Pending with its arguments until a person approves or rejects it.</li>
+        <li>Unanswered calls expire after 120 seconds.</li>
+        <li>Every decision goes to an audit log: the call, the outcome, and who decided.</li>
+      </ul>
+      <p>A page button approves only the steps in its own skill file. Anything else still waits in Pending.</p>
+    </div>
+    <figure>
+      <img class="shot" src="media/approval.gif?v=4a035d69a3" width="960" height="624" alt="A request arrives as pending tool calls; each is approved in turn and the view moves to a southwest angle with winter shadows." loading="lazy">
+      <figcaption>Recorded in real time. The panel on the right is the review queue.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap spread" aria-labelledby="t-sun">
+    <div class="copy">
+      <h2 class="title" id="t-sun">Shadows from the real sun</h2>
+      <p class="subtitle">Shadow Study plan, Sept 22, 9 AM to 5 PM</p>
+      <p>The sun is placed for Vancouver at the chosen date and time, and the massing and its neighbours cast real shadows. Shadow pages are north-up plans without perspective, with the site in red and the time in the frame caption.</p>
+      <ul>
+        <li><strong>Shadow Study</strong> shows four times (10 AM, 12, 2 PM, 4 PM) as one 2 × 2 plan sheet.</li>
+        <li><strong>Shadow Impact</strong> colours existing and new shadow on parks and adjacent roofs, and reports the new shadow in m².</li>
+      </ul>
+    </div>
+    <figure>
+      <img class="shot" src="media/sun.gif?v=ded0801a78" width="820" height="693" alt="The Shadow Study plan: the shadows of the towers and their neighbours turn across the blocks from 9 AM to 5 PM." loading="lazy">
+      <figcaption>One frame every 15 minutes.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap spread" aria-labelledby="t-styles">
+    <div class="copy">
+      <h2 class="title" id="t-styles">One base, nine drawings</h2>
+      <p class="subtitle">Each page command's set-up, in turn</p>
+      <p>All drawings share one style canon and one camera angle, so the pages of a package line up without manual matching.</p>
+      <p>The analysis pages draw their content from open data. Amenities are pinned by category, bike routes are classed, bus corridors are tagged with their stops, and protected view cones and zoning districts are drawn. Each page lists its sources.</p>
+    </div>
+    <figure>
+      <img class="shot" src="media/styles.gif?v=8090d38942" width="880" height="744" alt="The same base shown as Site Context, Development Summary, Shadow Study, Shadow Impact, Surrounding Amenities, Transportation, Public Transit, View Cone and Zoning District." loading="lazy">
+      <figcaption>Site Context, Development Summary, Shadow Study, Shadow Impact, Amenities, Transportation, Public Transit, View Cone, Zoning District.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap spread" aria-labelledby="t-photo">
+    <div class="copy">
+      <h2 class="title" id="t-photo">Photos of the neighbours</h2>
+      <p class="subtitle">Photo mode: click a building</p>
+      <p>In photo mode, clicking a surrounding building highlights it and takes its photo from Google Photorealistic 3D Tiles. Google's attribution is printed on each photo.</p>
+      <p>The Site Photos command does this for every named neighbour and lays the photos out as one page.</p>
+    </div>
+    <figure>
+      <img class="shot" src="media/photo.gif?v=e7a9387250" width="960" height="624" alt="Photo mode: the cursor clicks Emily Carr University, the building turns orange, and its aerial photo opens in a card." loading="lazy">
+      <figcaption>Recorded in real time. The photo card can be dragged and closed.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap gallery" aria-labelledby="t-pages">
+    <h2 class="title" id="t-pages">Finished pages</h2>
+    <p class="subtitle">As the page commands save them. Click a page to open it full size.</p>
+    <div class="grid">
+      <button class="page" type="button" data-full="media/pages/development-summary.jpg?v=27001f599f" data-title="Development Summary"><img src="media/pages/development-summary.jpg?v=27001f599f" alt="Development Summary page" loading="lazy"><span class="name">Development Summary</span><span class="what">Massing by program, callouts on right-angled leaders</span></button>
+      <button class="page" type="button" data-full="media/pages/site-context.jpg?v=c34905c1dd" data-title="Site Context"><img src="media/pages/site-context.jpg?v=c34905c1dd" alt="Site Context page" loading="lazy"><span class="name">Site Context</span><span class="what">White massing, street names, the shared camera angle</span></button>
+      <button class="page" type="button" data-full="media/pages/surrounding-buildings.jpg?v=4be9289b9b" data-title="Surrounding Buildings"><img src="media/pages/surrounding-buildings.jpg?v=4be9289b9b" alt="Surrounding Buildings photo page" loading="lazy"><span class="name">Surrounding Buildings</span><span class="what">Google 3D photos of each named neighbour</span></button>
+      <button class="page" type="button" data-full="media/pages/surrounding-amenities.jpg?v=4f07240879" data-title="Surrounding Amenities"><img src="media/pages/surrounding-amenities.jpg?v=4f07240879" alt="Surrounding Amenities page" loading="lazy"><span class="name">Surrounding Amenities</span><span class="what">Numbered pins in five categories</span></button>
+      <button class="page" type="button" data-full="media/pages/transportation.jpg?v=96e3271387" data-title="Transportation"><img src="media/pages/transportation.jpg?v=96e3271387" alt="Transportation page" loading="lazy"><span class="name">Transportation</span><span class="what">Bike routes by class, walking routes, 400 m radius</span></button>
+      <button class="page" type="button" data-full="media/pages/view-cone.jpg?v=cb01015a25" data-title="View Cone"><img src="media/pages/view-cone.jpg?v=cb01015a25" alt="View Cone page" loading="lazy"><span class="name">View Cone</span><span class="what">24 protected cones, the nearest one and its distance</span></button>
+      <button class="page" type="button" data-full="media/pages/zoning-district.jpg?v=d9610bb387" data-title="Zoning District"><img src="media/pages/zoning-district.jpg?v=d9610bb387" alt="Zoning District page" loading="lazy"><span class="name">Zoning District</span><span class="what">Districts by class, each labelled with its code</span></button>
+      <button class="page" type="button" data-full="media/pages/shadow-study.jpg?v=0ac26687d7" data-title="Shadow Study"><img src="media/pages/shadow-study.jpg?v=0ac26687d7" alt="Shadow Study sheet" loading="lazy"><span class="name">Shadow Study</span><span class="what">Sept 22 at 10 AM, 12, 2 PM and 4 PM</span></button>
+      <button class="page" type="button" data-full="media/pages/shadow-impact.jpg?v=f2c1becaa0" data-title="Shadow Impact"><img src="media/pages/shadow-impact.jpg?v=f2c1becaa0" alt="Shadow Impact sheet" loading="lazy"><span class="name">Shadow Impact</span><span class="what">Existing and new shadow on parks and roofs</span></button>
+    </div>
+  </section>
+
+  <section class="wrap build" aria-labelledby="t-build">
+    <h2 class="title" id="t-build">Data and checks</h2>
+    <div class="cols">
+      <div>
+        <h3>Data</h3>
+        <p>Design model: Revit rooms exported as IFC, or a GLB massing. Context: OpenStreetMap; City of Vancouver open data (parcel, parks, bikeways, view cones, local areas, zoning); Google Photorealistic 3D Tiles for photos; Esri imagery for the view-cone map. Values without a checked source stay blank and are marked.</p>
+      </div>
+      <div>
+        <h3>Checks</h3>
+        <p>A typecheck; 35 plain-language requests validated against the live tool schemas; an end-to-end browser run that checks the audit log; an IFC import check.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="dlg-bar">
+    <p id="viewer-title"></p>
+    <button type="button" id="viewer-close">Close</button>
+  </div>
+  <img id="viewer-img" alt="">
+</dialog>
+
+<script>
+  (() => {
+    const svg = document.getElementById("arch-svg");
+    const play = document.getElementById("arch-play");
+    const buttons = [...document.querySelectorAll("#arch-steps button")];
+    if (!svg || !svg.pauseAnimations) return;
+    const LOOP = 12;
+    const starts = buttons.map((b) => Number(b.dataset.at));
+    const setPlaying = (on) => {
+      if (on) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+      play.textContent = on ? "Pause" : "Play";
+      play.setAttribute("aria-pressed", String(!on));
+    };
+    const mark = () => {
+      const t = svg.getCurrentTime() % LOOP;
+      let current = 0;
+      starts.forEach((s, i) => { if (t >= s) current = i; });
+      buttons.forEach((b, i) => (i === current ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+      requestAnimationFrame(mark);
+    };
+    play.addEventListener("click", () => setPlaying(svg.animationsPaused()));
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const loopStart = Math.floor(svg.getCurrentTime() / LOOP) * LOOP;
+      svg.setCurrentTime(loopStart + Number(b.dataset.at) + 0.4);
+      setPlaying(false);
+    }));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      svg.setCurrentTime(0.4);
+      setPlaying(false);
+    }
+    mark();
+  })();
+</script>
+<script>
+  (() => {
+    const dialog = document.getElementById("viewer");
+    const img = document.getElementById("viewer-img");
+    const title = document.getElementById("viewer-title");
+    for (const button of document.querySelectorAll(".page")) {
+      button.addEventListener("click", () => {
+        img.src = button.dataset.full;
+        img.alt = button.dataset.title + " page, full size";
+        title.textContent = button.dataset.title;
+        dialog.showModal();
+      });
+    }
+    document.getElementById("viewer-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      const r = dialog.getBoundingClientRect();
+      const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+  })();
+</script>
+
+</body>
+</html>
